@@ -1,0 +1,58 @@
+# Reticulum Bridge Makefile
+# Use for fast setup, build and version change
+
+ifndef DEBUG
+D := @
+else
+D :=
+endif
+
+######################
+# Project information
+PROJECT        ?= Reticulum Bridge # Project name
+VERSION        ?= 0.1              # Version for version changer. Change this version, not in platformio.ini
+PLATFORMIO_INI ?= platformio.ini   # Path to PlatformIO configuration file
+PLATFORMIO_INI_ENCODING ?= utf-8   # PlatformIO configuration file encoding (for set_version)
+ROOT           ?= .                # Project dir
+
+ifndef PIO
+######################
+# PlatformIO
+ifdef USE_PYTHON
+# Access PIO via Python module
+PYTHON ?= python
+PIO := $(PYTHON) -m platformio
+else
+PIO := pio
+endif # USE_PYTHON
+
+endif # PIO
+
+######################
+# Includes
+# Base include
+include scripts/Makefile
+
+######################
+# Targets
+all: build
+make: build
+
+# Build all environments
+build: set_version
+	$(D)$(PIO) run
+	@echo " PIO    $(PROJECT)"
+
+	@echo ""
+	@echo "$@: all environments built"
+
+
+# Build only one environment
+env_%: set_version
+	$(D)$(PIO) run -e $*
+	@echo " PIO    $*"
+
+
+######################
+# Non-file targets
+.PHONY: all make build set_version change_version env_%

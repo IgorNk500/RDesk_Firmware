@@ -1,0 +1,145 @@
+/*
+ * main.cpp: Main code file
+ *
+ * RDesk (Reticulum Bridge): Bridge for Reticulum, Reticulum Chat and RNode integration
+ * 
+ * Links:
+ *     + GitHub Repository: https://github.com/IgorNk500/RDesk_Firmware
+ *     + Github Project:    
+ *     + Documentation:     https://github.com/IgorNk500/RDesk_Firmware/wiki
+ *     + Issues:            https://github.com/IgorNk500/RDesk_Firmware/issues
+ *     + Github Releases:   https://github.com/IgorNk500/RDesk_Firmware/releases
+ * 
+ * 
+ * Reticulum Bridge is licensed under the Apache License 2.0
+ * 
+ * Copyright 2026 IgorNk500
+ * 
+ * See LICENSE, NOTICE and COPYRIGHT.md files
+ */
+#include <Arduino.h>
+
+#pragma region Includes
+// Auto-generated from Makefile config
+#include <config.h>
+
+// VERSION define configured in Makefile. But we need use version_overwrite.h just in case
+#include <version_overwrite.h>
+
+// ui_specials.h for versionise() and logging macroses
+#include <ui_specials.h>
+
+///// DEVICES INCLUDES /////
+
+// Display driver. Based on Adafruit SSD1306
+#include <devices/display.h>
+
+// Custom EByte E32 LoRa module driver
+#include <devices/ebyte_e32.h>
+
+// Joystick driver and display define
+#include <smooth.h>
+
+////////////////////////////
+
+///// USER INTERFACE AND ETC. INCLUDES /////
+
+// Initialization console
+#include "preloader/PreloaderConsole.hpp"
+
+// Main UI entry
+#include "ui/main.hpp"
+
+////////////////////////////////////////////
+
+///// RETICULUM AND RNODE BACKENDS /////
+
+
+
+////////////////////////////////////////
+
+#pragma endregion // Includes
+
+using ReticulumBridge::Preloader::PreloaderConsole;
+
+// Main UI class
+SmoothUI ui;
+
+// UI Joystick controls
+SmoothJoystick knob;
+
+// LoRa module
+EByte_E32 lora;
+
+// One-time initialization
+void setup() {
+    // STEP 1: Initialize serial for debug
+    Serial.begin(SERIAL_SPEED);
+
+    // STEP 2: Print debug info
+    Serial.println("Reticulum Bridge. " versionize(VERSION));
+    Serial.print('\n');
+
+    Serial.println(log_info("Bootstrapping..."));
+
+    // STEP 3: Initialize wire and display
+    Serial.println(log_info("Initializing the display"));
+    Wire.begin();
+    
+    Wire.setClock(DISPLAY_SPEED); // Set wire speed
+    Serial.println(log_info("DISPLAY SPEED: " TO_STR(DISPLAY_SPEED)));
+
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS, true, false)) {
+        Serial.println(log_critical("Cannot initialize the display!"));
+        for (;;); // Loop forever
+    }
+
+    #if defined(DISPLAY_SPLASH) && (DISPLAY_SPLASH != 0)
+    // Show Adafruit splash
+    display.display();
+    delay(DISPLAY_SPLASH);
+    #endif
+
+    // Clear the buffer
+    display.clearDisplay();
+
+    Serial.println(log_info("Display init completed"));
+
+    // STEP 4: Prepare for hardware init
+    {
+    Serial.println(log_info("Initializing Preloader"));
+    PreloaderConsole pconsole(&display);
+
+    // Show info
+    pconsole.println("Reticulum Bridge. " versionize(VERSION));
+    
+    // STEP 5: Initialize LoRa
+    //Serial.println(log_info("Running LoRa"));
+    pconsole.println(log_info("Running LoRa"));
+    //Serial.println(log_info("LoRa init completed."));
+    pconsole.println(log_info("LoRa init completed."));
+
+    // STEP 6: Init UI controls
+    //Serial.println(log_info("Running joystick"));
+    pconsole.println(log_info("Running joystick"));
+    knob.begin();
+
+    // STEP 7: Init UI
+    //Serial.println(log_info("Running UI"));
+    pconsole.println(log_info("Running UI"));
+
+    } // Deallocate PreloaderConsole
+    
+    // Run UI
+    ui.begin(&ReticulumBridge::mainMenu, &knob);
+
+    Serial.println("UI init completed.");
+    Serial.println("Bootstrap completed.");
+
+}
+
+// Program loop
+void loop() {
+    // Update UI
+    ui.update();
+}

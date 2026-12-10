@@ -1,0 +1,10 @@
+// rnode/nus.h
+// BLE NUS constants for RNode
+#ifndef _RNODE_NUS
+#define _RNODE_NUS
+
+#define NUS_SERVICE_UUID "6E400001-B5A3-F393-E0A9-E50E24DCCA9E" // base
+#define NUS_RX_CHAR_UUID "6E400002-B5A3-F393-E0A9-E50E24DCCA9E" // read
+#define NUS_TX_CHAR_UUID "6E400003-B5A3-F393-E0A9-E50E24DCCA9E" // write
+
+#endif // _RNODE_NUS

@@ -1,0 +1,1 @@
+There are debug terminal classes for Bridge and RNode modes:
