@@ -60,7 +60,7 @@ genconfig: kconfig_install
 
 ### Default configs loader template (via %)
 defconfig_%: kconfig_install
-	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $*
+	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $(DEFCONFIGS_PATH)/$*
 
 #### Alias
 def_%: defconfig_%
@@ -68,7 +68,7 @@ def_%: defconfig_%
 
 ### Default configs saver template (via %)
 savedefconfig_%: kconfig_install
-	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $*
+	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $(DEFCONFIGS_PATH)/$*
 
 #### Alias
 savedef_%: savedefconfig_%
