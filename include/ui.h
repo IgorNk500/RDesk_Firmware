@@ -1,3 +1,5 @@
+// This UI engine (can be faster than SmoothUI) not using yet
+
 // UI engine for Adafruit GFX + Adafruit SSD1306
 // Made for C++
 // Copyright (c) 2026 IgorNk500
