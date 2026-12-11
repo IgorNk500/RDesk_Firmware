@@ -16,8 +16,10 @@ PLATFORMIO_INI_ENCODING ?= utf-8   # PlatformIO configuration file encoding (for
 ROOT           ?= .                # Project dir
 
 ifndef PIO
+
 ######################
-# PlatformIO
+# PlatformIO setup
+
 ifdef USE_PYTHON
 # Access PIO via Python module
 PYTHON ?= python
