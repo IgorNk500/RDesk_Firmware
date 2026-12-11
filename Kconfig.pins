@@ -1,0 +1,5 @@
+# Default pins definition for root Kconfig
+
+PIN_JS_HORZ_DEFAULT := 35
+PIN_JS_VERT_DEFAULT := 34
+PIN_JS_SEL_DEFAULT  := 32
