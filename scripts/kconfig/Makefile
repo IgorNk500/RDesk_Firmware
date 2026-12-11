@@ -63,7 +63,7 @@ defconfig_%: kconfig_install
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $*
 
 #### Alias
-def_%: defconfig_$*
+def_%: defconfig_%
 
 
 ### Default configs saver template (via %)
@@ -71,7 +71,7 @@ savedefconfig_%: kconfig_install
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $*
 
 #### Alias
-savedef_%: savedefconfig_$*
+savedef_%: savedefconfig_%
 
 
 #####
