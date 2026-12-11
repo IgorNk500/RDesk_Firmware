@@ -1,5 +1,7 @@
 # KConfig for Python (KConfigLib) targets for Makefile
-#SCRIPT_KCONFIG := $(dir $(lastword $(MAKEFILE_LIST))) # Path to current Makefile dir
+
+# Path to current Makefile dir
+SCRIPT_KCONFIG := $(dir $(lastword $(MAKEFILE_LIST)))
 
 ifndef DEBUG
 D ?= @
@@ -26,10 +28,11 @@ endif
 
 ######################
 # Includes
-include scripts/kconfig/prepare.mk
-include scripts/kconfig/genconfig.mk
-include scripts/kconfig/defconfig.mk
+include $(SCRIPT_KCONFIG)/prepare.mk
+include $(SCRIPT_KCONFIG)/genconfig.mk
+include $(SCRIPT_KCONFIG)/defconfig.mk
 
+include scripts/logutils.mk
 
 ######################
 # Targets
@@ -56,6 +59,7 @@ guiconfig: kconfig_install
 ### Header generator
 genconfig: kconfig_install
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m genconfig --header-path $(GENCONFIG_HEADER) $(KCONFIG)
+	$(call logsolo_gen,$(INCDIR)/$(CONFIG_HEADER))
 
 
 ### Default configs loader template (via %)
