@@ -65,6 +65,11 @@ ifneq ($(wildcard .config),)
 	$(call log_rm,.config)
 endif
 
+ifneq ($(wildcard .config.old),)
+	$(D)del /F /Q .config.old
+	$(call log_rm,.config.old)
+endif
+
 ifneq ($(wildcard $(INCDIR)/config.h),)
 	$(D)del /F /Q $(INCDIR)\\config.h
 	$(call log_rm,$(INCDIR)/config.h)
@@ -89,6 +94,11 @@ clean:
 ifneq ($(wildcard .config),)
 	$(D)rm -f .config
 	$(call log_rm,.config)
+endif
+
+ifneq ($(wildcard .config.old),)
+	$(D)rm -f .config.old
+	$(call log_rm,.config.old)
 endif
 
 ifneq ($(wildcard $(INCDIR)/config.h),)
