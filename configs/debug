@@ -1,0 +1,105 @@
+CONFIG_VERBOSE=y
+
+#
+# Debug via serial monitor
+#
+CONFIG_SERIAL_SPEED=115200
+# end of Debug via serial monitor
+
+#
+# Preloader
+#
+CONFIG_PRELOADER_CONSOLE_TEXT_SIZE=2
+# end of Preloader
+
+#
+# Controls
+#
+
+#
+# Button controls not realized yet
+#
+
+#
+# Joystick
+#
+CONFIG_JOYSTICK_READ_RESOLUTION=12
+CONFIG_JOYSTICK_DEADZONE=30
+CONFIG_JOYSTICK_NORM_CHANGE=25
+# end of Joystick
+# end of Controls
+
+#
+# Display
+#
+# CONFIG_DISPLAY_03C is not set
+CONFIG_DISPLAY_SPEED=800000
+CONFIG_DISPLAY_SPLASH=2000
+# end of Display
+
+#
+# In-Mode console (terminal)
+#
+CONFIG_CONSOLE_MAX_LINES=32
+CONFIG_CONSOLE_VISIBLE_LINES=6
+CONFIG_CONSOLE_LINE_LEN=22
+CONFIG_CONSOLE_FORMATTED_BUFFER_SIZE=128
+# end of In-Mode console (terminal)
+
+#
+# Reticulum
+#
+
+#
+# microReticulum config
+#
+# CONFIG_RNS_LOG_LEVEL_NONE is not set
+# CONFIG_RNS_LOG_LEVEL_ERR is not set
+# CONFIG_RNS_LOG_LEVEL_INFO is not set
+CONFIG_RNS_LOG_LEVEL_DBG=y
+# end of Reticulum
+
+#
+# RNode communication
+#
+CONFIG_KISS_BUFFER_SIZE=512
+
+#
+# Device passport
+#
+
+#
+# Device identifiers for RNode only
+#
+
+#
+# See hex-codes in
+#
+
+#
+#               https://github.com/markqvist/RNode_Firmware/blob/master/Boards.h
+#
+
+#
+#               and
+#
+
+#
+#               https://github.com/liberatedsystems/RNode_Firmware_CE/blob/master/Boards.h
+#
+CONFIG_BOARD=0x35
+CONFIG_PLATFORM=0x80
+CONFIG_DEVICE_MCU=0x00
+
+#
+# RNode version
+#
+
+#
+# Default: 1.75
+#
+CONFIG_RNODE_VERSION_MAJOR=1
+CONFIG_RNODE_VERSION_MINOR=75
+# end of RNode version
+# end of Device passport
+# end of RNode communication
