@@ -23,7 +23,7 @@ namespace Preloader {
              *   @param    dsp     Pointer to display
              *   @param  text_size Size of the text
              */
-            PreloaderConsole(Adafruit_SSD1306 *dsp, uint8_t text_size = PRELOADER_CONSOLE_TEXT_SIZE);
+            PreloaderConsole(Adafruit_SSD1306 *dsp, uint8_t text_size = CONFIG_PRELOADER_CONSOLE_TEXT_SIZE);
 
             ~PreloaderConsole();
 

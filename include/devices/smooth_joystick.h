@@ -33,7 +33,7 @@ public:
      *  @param    analogReadResolution_bits analogReadResolution() for joystick
      */
     DoubleGyverJoy(pin_t pin_vert, pin_t pin_horz, 
-                   uint8_t analogReadResolution_bits = JOYSTICK_READ_RESOLUTION) : VRx(pin_horz), VRy(pin_vert) {
+                   uint8_t analogReadResolution_bits = CONFIG_JOYSTICK_READ_RESOLUTION) : VRx(pin_horz), VRy(pin_vert) {
         analogReadResolution(analogReadResolution_bits);
     }
 
@@ -174,7 +174,7 @@ public:
 
         // Configure joystick
         this->joystick.calibrate();
-        this->joystick.deadzone(JOYSTICK_DEADZONE);
+        this->joystick.deadzone(CONFIG_JOYSTICK_DEADZONE);
         this->joystick.exponent(GJ_CUBIC);
 
         // Configure instance (for joystick and button handler)
@@ -195,13 +195,13 @@ public:
             JoystickPosition pos = joystick.value();
 
             if (pos.x != 0 || pos.y != 0) {
-                if (-JOYSTICK_NORM_CHANGE <= pos.x <= JOYSTICK_NORM_CHANGE) { 
-                    if (pos.y > JOYSTICK_NORM_CHANGE) return SmoothEvent::Next;       // DOWN
-                    else if (pos.y < -JOYSTICK_NORM_CHANGE) return SmoothEvent::Prev; // UP
+                if (-CONFIG_JOYSTICK_NORM_CHANGE <= pos.x <= CONFIG_JOYSTICK_NORM_CHANGE) { 
+                    if (pos.y > CONFIG_JOYSTICK_NORM_CHANGE) return SmoothEvent::Next;       // DOWN
+                    else if (pos.y < -CONFIG_JOYSTICK_NORM_CHANGE) return SmoothEvent::Prev; // UP
                 }
-                else if (-JOYSTICK_NORM_CHANGE <= pos.y <= JOYSTICK_NORM_CHANGE) {
-                    if (pos.x > JOYSTICK_NORM_CHANGE) return SmoothEvent::Select;     // RIGHT
-                    else if (pos.x < -JOYSTICK_NORM_CHANGE) return SmoothEvent::Back; // LEFT
+                else if (-CONFIG_JOYSTICK_NORM_CHANGE <= pos.y <= CONFIG_JOYSTICK_NORM_CHANGE) {
+                    if (pos.x > CONFIG_JOYSTICK_NORM_CHANGE) return SmoothEvent::Select;     // RIGHT
+                    else if (pos.x < -CONFIG_JOYSTICK_NORM_CHANGE) return SmoothEvent::Back; // LEFT
                 }
             }
         }

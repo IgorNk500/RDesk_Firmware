@@ -73,8 +73,10 @@ EByte_E32 lora;
 
 // One-time initialization
 void setup() {
+    // Preloader BEGIN
+
     // STEP 1: Initialize serial for debug
-    Serial.begin(SERIAL_SPEED);
+    Serial.begin(CONFIG_SERIAL_SPEED);
 
     // STEP 2: Print debug info
     Serial.println("Reticulum Bridge. " versionize(VERSION));
@@ -86,7 +88,7 @@ void setup() {
     Serial.println(log_info("Initializing the display"));
     Wire.begin();
     
-    Wire.setClock(DISPLAY_SPEED); // Set wire speed
+    Wire.setClock(CONFIG_DISPLAY_SPEED); // Set wire speed
     Serial.println(log_info("DISPLAY SPEED: " TO_STR(DISPLAY_SPEED)));
 
     if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS, true, false)) {
@@ -136,6 +138,7 @@ void setup() {
     Serial.println("UI init completed.");
     Serial.println("Bootstrap completed.");
 
+    // Preloader END
 }
 
 // Program loop

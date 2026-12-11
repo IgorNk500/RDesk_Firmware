@@ -111,7 +111,7 @@ namespace ReticulumBridge {
 
     // Print formated
     void BaseConsole::printf(const char* format, ...) {
-        char buf[CONSOLE_FORMATTED_BUFFER_SIZE];
+        char buf[CONFIG_CONSOLE_FORMATTED_BUFFER_SIZE];
         va_list args;
         va_start(args, format);
         vsnprintf(buf, sizeof(buf), format, args);

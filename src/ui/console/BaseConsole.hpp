@@ -10,9 +10,10 @@ namespace ReticulumBridge {
 
     class BaseConsole : public SmoothPage {
     private:
-        static constexpr uint8_t MAX_LINES     = CONSOLE_MAX_LINES;
-        static constexpr uint8_t LINE_LEN      = CONSOLE_LINE_LEN;
-        static constexpr uint8_t VISIBLE_LINES = CONSOLE_VISIBLE_LINES;
+        // Parameters from config
+        static constexpr uint8_t MAX_LINES     = CONFIG_CONSOLE_MAX_LINES;
+        static constexpr uint8_t LINE_LEN      = CONFIG_CONSOLE_LINE_LEN;
+        static constexpr uint8_t VISIBLE_LINES = CONFIG_CONSOLE_VISIBLE_LINES;
 
         char _lines[MAX_LINES][LINE_LEN];
 

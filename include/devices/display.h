@@ -4,6 +4,7 @@
 #include <Wire.h>
 #include <Adafruit_SSD1306.h>
 
+#include <config.h>
 //#include <devices/pins.h>
 
 #pragma region Configuration
@@ -29,7 +30,7 @@
 
 /* =============================================== */
 
-#ifdef DISPLAY_03C
+#ifdef CONFIG_DISPLAY_03C
 
 #define SCREEN_ADDRESS 0x3C // If you use not original display
 #define SMOOTHUI_I2C_ADDRESS 0x3C

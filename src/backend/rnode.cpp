@@ -153,7 +153,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
 
         // Information commands
         case RNODECMD_BOARD: {
-            uint8_t board = BOARD;
+            uint8_t board = CONFIG_BOARD;
             kiss_sendFrame(RNODECMD_BOARD, &board, 1);
 
             console->println("BOARD command processed");
@@ -162,7 +162,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
         }
 
         case RNODECMD_PLATFORM: {
-            uint8_t platform = PLATFORM;
+            uint8_t platform = CONFIG_PLATFORM;
             kiss_sendFrame(RNODECMD_PLATFORM, &platform, 1);
 
             console->println("PLATFORM command processed");
@@ -171,7 +171,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
         }
 
         case RNODECMD_MCU: {
-            uint8_t mcu = DEVICE_MCU;
+            uint8_t mcu = CONFIG_DEVICE_MCU;
             kiss_sendFrame(RNODECMD_MCU, &mcu, 1);
 
             console->println("MCU command processed");
@@ -180,7 +180,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
         }
 
         case RNODECMD_FW_VERSION: {
-            uint8_t fw_version[2] = RNODE_VERSION;
+            uint8_t fw_version[2] = {CONFIG_RNODE_VERSION_MAJOR, CONFIG_RNODE_VERSION_MINOR};
             kiss_sendFrame(RNODECMD_FW_VERSION, fw_version, 2);
 
             console->println("FW_VERSION command processed");
@@ -291,7 +291,7 @@ bool begin() {
     if (console == nullptr) return false;
     
     console->println("INFO: Starting bluetooth");
-    NimBLEDevice::init(RNODE_BLE_NAME);
+    NimBLEDevice::init(CONFIG_RNODE_BLE_NAME); // Must start with "RNode"
 
     console->println("INFO: Configuring bluetooth");
 
@@ -319,7 +319,7 @@ bool begin() {
     console->println("INFO: Configuring advertising");
     NimBLEAdvertising* bleAdvertising = NimBLEDevice::getAdvertising();
     bleAdvertising->addServiceUUID(NUS_SERVICE_UUID);
-    bleAdvertising->setName(RNODE_BLE_NAME);
+    bleAdvertising->setName(CONFIG_RNODE_BLE_NAME);
 
     console->println("INFO: Starting advertising");
     bleAdvertising->start();
