@@ -67,7 +67,8 @@ defconfig_%: kconfig_install
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $(DEFCONFIGS_PATH)/$*
 
 #### Alias
-def_%: defconfig_%
+def_%: kconfig_install
+	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $(DEFCONFIGS_PATH)/$*
 
 ### Default (empty) config loader
 defconfig: defconfig_defconfig
@@ -81,7 +82,8 @@ savedefconfig_%: kconfig_install
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $(DEFCONFIGS_PATH)/$*
 
 #### Alias
-savedef_%: savedefconfig_%
+savedef_%: kconfig_install
+	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $(DEFCONFIGS_PATH)/$*
 
 
 ### Default (empty) config saver
@@ -147,6 +149,22 @@ savedef_help: savedef_usage
 
 ######################
 # Non-file targets
-.PHONY += oldconfig config menuconfig guiconfig genconfig defconfig_% def_% defconfig def savedefconfig_% savedef_% savedefconfig savedef
+.PHONY += oldconfig config menuconfig guiconfig genconfig defconfig def savedefconfig savedef
 .PHONY += oldconfig_usage config_usage menuconfig_usage guiconfig_usage genconfig_usage defconfig_usage def_usage savedefconfig_usage savedef_usage
 .PHONY += oldconfig_help config_help menuconfig_help guiconfig_help genconfig_help defconfig_help def_help savedefconfig_help savedef_help
+
+ifneq ($(filter defconfig_%,$(MAKECMDGOALS)),)
+.PHONY += $(filter defconfig_%,$(MAKECMDGOALS))
+endif
+
+ifneq ($(filter def_%,$(MAKECMDGOALS)),)
+.PHONY += $(filter def_%,$(MAKECMDGOALS))
+endif
+
+ifneq ($(filter savedefconfig_%,$(MAKECMDGOALS)),)
+.PHONY += $(filter savedefconfig_%,$(MAKECMDGOALS))
+endif
+
+ifneq ($(filter savedef_%,$(MAKECMDGOALS)),)
+.PHONY += $(filter savedef_%,$(MAKECMDGOALS))
+endif
