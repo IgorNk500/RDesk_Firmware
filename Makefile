@@ -58,8 +58,8 @@ env_%: set_version
 # Clear cache and KConfig current configuration
 ifeq ($(OS),Windows_NT)
 
-# Powershell
-clear:
+## Powershell
+clean:
 	$(D)rm -Force -Confirm .config
 	$(D)rm -Force -Confirm $(INCDIR)/config.h
 	$(D)rm -Force -Confirm out/
@@ -67,8 +67,8 @@ clear:
 
 else
 
-# Sh/Bash/ZSH
-clear:
+## Sh/Bash/ZSH
+clean:
 	$(D)rm -f .config
 	$(D)rm -f $(INCDIR)/config.h
 	$(D)rm -rf out/
@@ -76,6 +76,31 @@ clear:
 
 endif
 
+## Alias
+mrproper: clear
+
+
+# Clear cache, KConfig current configuration, venv, VSCode cache and PlatformIO dir
+ifeq ($(OS),Windows_NT)
+
+## Powershell
+cleanup: clean
+	$(D)rm -Force -Confirm .venv/
+	$(D)rm -Force .pio/
+	$(D)rm -Force -Confirm .vscode\c_cpp_properties.json
+	$(D)rm -Force -Confirm .vscode\launch.json
+
+else
+
+## Sh/Bash/ZSH
+cleanup: clean
+	$(D)rm -rf .venv/
+	$(D)rm -rf .pio/
+	$(D)rm -f .vscode\c_cpp_properties.json
+	$(D)rm -f .vscode\launch.json
+
+endif
+
 ######################
 # Non-file targets
-.PHONY += all make build env_%
+.PHONY += all make build env_% clean mrproper cleanup
