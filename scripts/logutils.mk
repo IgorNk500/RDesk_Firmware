@@ -30,26 +30,46 @@
 ifndef NO_LOGGER
 log_cmd ?= echo
 
+
+ifeq ($(OS),Windows_NT) # Windows
+
 # $(1) - message
 # $(2) - in
 # $(3) - out
 define log
-ifeq ($(OS),Windows_NT) # Windows
 	@$(log_cmd)  $(1)    $(2) > $(3)
-else # Linux
-	@$(log_cmd) " $(1)    $(2) > $(3)"
-endif
 endef
+
+else # Linux
+
+# $(1) - message
+# $(2) - in
+# $(3) - out
+define log
+	@$(log_cmd) " $(1)    $(2) > $(3)"
+endef
+
+endif # ifeq ($(OS),Windows_NT) # Windows
+
+
+ifeq ($(OS),Windows_NT) # Windows
 
 # $(1) - message
 # $(2) - target
 define logsolo
-ifeq ($(OS),Windows_NT) # Windows
 	@$(log_cmd)  $(1)    $(2)
-else # Linux
-	@$(log_cmd) " $(1)    $(2)"
-endif
 endef
+
+else # Linux
+
+# $(1) - message
+# $(2) - target
+define logsolo
+	@$(log_cmd) " $(1)    $(2)"
+endef
+
+endif # ifeq ($(OS),Windows_NT) # Windows
+
 
 else # NO_LOGGER
 
