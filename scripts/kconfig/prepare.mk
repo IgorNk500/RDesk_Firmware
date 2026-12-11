@@ -35,9 +35,10 @@ kconfig_install: venv $(SCRIPT_KCONFIG_REQUIREMENTS)
 	$(D)$(PYTHON_VENV_PYTHON) -m pip install -U pip
 
 	@echo $@: installing requirements...
-	$(D)$(PYTHON_VENV_PIP) install -U -r $(SCRIPT_KCONFIG_REQUIREMENTS)
 ifeq ($(OS),Windows_NT)
-	$(D)$(PYTHON_VENV_PIP) install -U windows-curses
+	$(D)$(PYTHON_VENV_PIP) install -U -r $(SCRIPT_KCONFIG_REQUIREMENTS) windows-curses
+else
+	$(D)$(PYTHON_VENV_PIP) install -U -r $(SCRIPT_KCONFIG_REQUIREMENTS)
 endif
 
 # Aliases
