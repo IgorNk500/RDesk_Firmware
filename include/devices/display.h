@@ -30,6 +30,8 @@
 
 /* =============================================== */
 
+#define OLED_RESET CONFIG_PIN_DISPLAY_RESET
+
 #ifdef CONFIG_DISPLAY_03C
 
 #define SCREEN_ADDRESS 0x3C // If you use not original display

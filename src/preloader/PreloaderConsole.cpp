@@ -27,6 +27,7 @@ namespace ReticulumBridge {
         PreloaderConsole::~PreloaderConsole() {
             this->println("Preloader work end. Deallocating old display class...");
             delete display; // Deallocate display, because SmoothUI has his own display class
+            display = nullptr;
         }
 
         // Print text

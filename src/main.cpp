@@ -34,9 +34,6 @@
 // Display driver. Based on Adafruit SSD1306
 #include <devices/display.h>
 
-// Custom EByte E32 LoRa module driver
-#include <devices/ebyte_e32.h>
-
 // Joystick driver and display define
 #include <smooth.h>
 
@@ -69,7 +66,7 @@ SmoothUI ui;
 SmoothJoystick knob;
 
 // LoRa module
-EByte_E32 lora;
+//EByte_E32 lora;
 
 // One-time initialization
 void setup() {
@@ -89,17 +86,17 @@ void setup() {
     Wire.begin();
     
     Wire.setClock(CONFIG_DISPLAY_SPEED); // Set wire speed
-    Serial.println(log_info("DISPLAY SPEED: " TO_STR(DISPLAY_SPEED)));
+    Serial.println(log_info("DISPLAY SPEED: " TO_STR(CONFIG_DISPLAY_SPEED)));
 
     if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS, true, false)) {
         Serial.println(log_critical("Cannot initialize the display!"));
         for (;;); // Loop forever
     }
 
-    #if defined(DISPLAY_SPLASH) && (DISPLAY_SPLASH != 0)
+    #if defined(CONFIG_DISPLAY_SPLASH) && (CONFIG_DISPLAY_SPLASH != 0)
     // Show Adafruit splash
     display.display();
-    delay(DISPLAY_SPLASH);
+    delay(CONFIG_DISPLAY_SPLASH);
     #endif
 
     // Clear the buffer
@@ -130,7 +127,7 @@ void setup() {
     //Serial.println(log_info("Running UI"));
     pconsole.println(log_info("Running UI"));
 
-    } // Deallocate PreloaderConsole
+    } // Deallocate PreloaderConsole with display
     
     // Run UI
     ui.begin(&ReticulumBridge::mainMenu, &knob);

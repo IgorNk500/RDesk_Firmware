@@ -3,7 +3,8 @@
 #define _UI_SPECIALS_H
 
 // To string converter
-#define TO_STR(data) #data
+#define TO_STR_IMPL(x) #x
+#define TO_STR(x) TO_STR_IMPL(x)
 
 // Version converter
 #define versionize(version) "v" version

@@ -151,7 +151,7 @@ protected:
 class SmoothJoystick : public SmoothInput {
 public:
     bool ready;
-    constexpr static pin_t btn = JS_SEL;
+    constexpr static pin_t btn = CONFIG_PIN_JS_SEL;
 
     /*!
      *  @param    pin_vert    Vertical axis (VRy) pin
@@ -159,7 +159,7 @@ public:
      *  @param    pin_btn     Select button (SEL / SW) pin
      *  @param    reversed    Reversed controls
      */
-    SmoothJoystick(pin_t pin_vert = JS_VERT, pin_t pin_horz = JS_HORZ, 
+    SmoothJoystick(pin_t pin_vert = CONFIG_PIN_JS_VERT, pin_t pin_horz = CONFIG_PIN_JS_HORZ, 
                    bool reversed = false
                   ) : joystick(pin_vert, pin_horz), _sw(false) { joystick.invert(reversed); }
 
