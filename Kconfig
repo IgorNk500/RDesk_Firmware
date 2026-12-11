@@ -125,6 +125,30 @@ config CONSOLE_FORMATTED_BUFFER_SIZE
 endmenu # In-Mode console (terminal)
 
 
+menu "Reticulum"
+
+comment "microReticulum config"
+
+choice
+    prompt "microReticulum log level"
+    default RNS_LOG_LEVEL_INFO
+
+    config RNS_LOG_LEVEL_NONE
+	    bool "Disabled (None)"
+
+    config RNS_LOG_LEVEL_ERR
+	    bool "Error"
+
+    config RNS_LOG_LEVEL_INFO
+	    bool "Info"
+
+    config RNS_LOG_LEVEL_DBG
+	    bool "Debug"
+endchoice
+
+endmenu # Reticulum
+
+
 menu "RNode communication"
 
 config KISS_BUFFER_SIZE
