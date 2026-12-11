@@ -33,3 +33,6 @@ out/
 
 # Ignore Python virtual environment for kconfiglib
 .venv/
+
+# Ignore KConfig config
+.config
