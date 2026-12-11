@@ -55,4 +55,4 @@ env_%: set_version
 
 ######################
 # Non-file targets
-.PHONY: all make build set_version change_version env_%
+.PHONY += all make build env_%
