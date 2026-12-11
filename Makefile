@@ -41,7 +41,7 @@ all: build
 make: build
 
 # Build all environments
-build: set_version
+build: set_version genconfig
 	$(D)$(PIO) run
 	$(call log_pio,$(PROJECT))
 
@@ -50,7 +50,7 @@ build: set_version
 
 
 # Build only one environment
-env_%: set_version
+env_%: set_version genconfig
 	$(D)$(PIO) run -e $*
 	$(call log_pio,$*)
 
