@@ -9,7 +9,7 @@ config VERBOSE
     bool "Verbose"
     default n
     help
-      Enable extended logging for modes
+      Enable extended logging for modes.
       in Serial and In-Mode console
 
 
@@ -22,7 +22,7 @@ config SERIAL_SPEED
     help
       Serial speed in boud. Set your serial monitor speed.
       Recommended to use speed from platformio.ini "monitor_speed" field.
-      Recommended 115200.
+      Recommended 115200
 
 endmenu # Debug via serial monitor
 
@@ -34,7 +34,7 @@ config PRELOADER_CONSOLE_TEXT_SIZE
     range 1 5
     default 2
     help
-      Text size for Adafruit font
+      Text size for Adafruit font.
       Recommended to use small number
 
 endmenu # Preloader
@@ -58,7 +58,7 @@ menu "Joystick"
         range 0 256
         default 30
         help
-          "Dead zone" for joystick
+          "Dead zone" for joystick.
           See GyverJoy source code for more info
 
     config JOYSTICK_NORM_CHANGE
@@ -79,7 +79,7 @@ config DISPLAY_03C
     bool "Use 03C I2C address"
     default n
     help
-      Use 03C I2C address for display instead of 03D
+      Use 03C I2C address for display instead of 03D.
       Select, if you use not original display
 
 config DISPLAY_SPEED
@@ -159,15 +159,15 @@ config KISS_BUFFER_SIZE
     range 1 512
     default 512
     help
-      Buffer size for KISS protocol reciver
+      Buffer size for KISS protocol reciver.
       Maximal: 512
 
 config RNODE_BLE_NAME
     string "BLE name"
     default "RNode RDesk"
     help
-      BLE device and advertising name for RNode mode
-      Must start with "RNode"
+      BLE device and advertising name for RNode mode.
+      Must start with "RNode".
       Default: RNode RDesk
 
 menu "Device passport"
@@ -183,7 +183,7 @@ menu "Device passport"
         range 0x00 0xFF
         default 0x35
         help
-          RNode board code
+          RNode board code.
           0x35 for Generic ESP32
 
     config PLATFORM
@@ -191,7 +191,7 @@ menu "Device passport"
         range 0x00 0xFF
         default 0x80
         help
-          RNode platform code
+          RNode platform code.
           0x80 for ESP32
 
     config DEVICE_MCU
@@ -199,7 +199,7 @@ menu "Device passport"
         range 0x00 0xFF
         default 0x00
         help
-          RNode MCU code
+          RNode MCU code.
           0x00 for ESP32
 
     menu "RNode version"
@@ -211,7 +211,7 @@ menu "Device passport"
             range 1 255
             default 1
             help
-              Major RNode version
+              Major RNode version.
               Default 1
         
         config RNODE_VERSION_MINOR
@@ -219,7 +219,7 @@ menu "Device passport"
             range 0 255
             default 75
             help
-              Minor RNode version
+              Minor RNode version.
               Default 75
 
     endmenu # RNode version
@@ -247,8 +247,8 @@ config PIN_DISPLAY_RESET
     range -1 MAX_GPIO_NUMBER
     default -1
     help
-      Reset pin
-      or -1 if sharing Arduino reset pin
+      Reset pin.
+      or -1 if sharing Arduino reset pin.
       Default: -1
 
 comment "----- Joystick -----"
