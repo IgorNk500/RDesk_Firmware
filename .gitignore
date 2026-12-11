@@ -36,3 +36,4 @@ out/
 
 # Ignore KConfig config
 .config
+.config.old
