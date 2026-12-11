@@ -2,6 +2,9 @@
 mainmenu "RDesk Firmware configuration"
 
 
+#####################
+# Base configuration
+
 config VERBOSE
     bool "Verbose"
     default n
@@ -224,3 +227,43 @@ menu "Device passport"
 endmenu # Device passport
 
 endmenu # RNode communication
+
+
+#####################
+# Pins menu
+menu "Pins"
+
+# Number of GPIO pins (0..MAX_GPIO_NUMBER)
+MAX_GPIO_NUMBER := 39
+
+comment "----- Display -----"
+comment "On an arduino UNO:       A4(SDA), A5(SCL/SCK)"
+comment "On an arduino MEGA 2560: 20(SDA), 21(SCL/SCK)"
+comment "On an arduino LEONARDO:   2(SDA),  3(SCL/SCK)"
+comment "On an ESP32:             21(SDA), 22(SCL/SCK)"
+#      PIN_{SECTION}_{NAME}
+config PIN_DISPLAY_RESET
+    int "Display reset"
+    range -1 MAX_GPIO_NUMBER
+    default -1
+    help
+      Reset pin
+      or -1 if sharing Arduino reset pin
+      Default: -1
+
+comment "----- Joystick -----"
+config PIN_JS_HORZ
+    int "Horz (VRx)"
+    range 2 MAX_GPIO_NUMBER
+
+config PIN_JS_VERT
+    int "Vert (VRy)"
+    range 2 MAX_GPIO_NUMBER
+    default 34
+
+config PIN_JS_SEL
+    int "Select (SW)"
+    range 2 MAX_GPIO_NUMBER
+    default 32
+
+endmenu # Pins
