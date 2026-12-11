@@ -60,42 +60,58 @@ ifeq ($(OS),Windows_NT)
 
 ## Powershell
 clean:
-	$(D)rm -Force -Confirm .config
+ifneq ($(wildcard .config),)
+	$(D)del /F /Q .config
 	$(call log_rm,.config)
+endif
 
-	$(D)rm -Force -Confirm $(INCDIR)/config.h
+ifneq ($(wildcard $(INCDIR)/config.h),)
+	$(D)del /F /Q $(INCDIR)\\config.h
 	$(call log_rm,$(INCDIR)/config.h)
+endif
 
-	$(D)rm -Force -Confirm out/
+ifneq ($(wildcard out),)
+	$(D)del /F /Q out\\
 	$(call log_clean,out/)
 	$(call log_rmdir,out)
+endif
 
-	$(D)rm -Force -Confirm .cache/
+ifneq ($(wildcard .cache),)
+	$(D)del /F /Q .cache\\
 	$(call log_clean,.cache/)
 	$(call log_rmdir,.cache)
+endif
 
-else
+else # ifeq ($(OS),Windows_NT)
 
 ## Sh/Bash/ZSH
 clean:
+ifneq ($(wildcard .config),)
 	$(D)rm -f .config
 	$(call log_rm,.config)
+endif
 
+ifneq ($(wildcard $(INCDIR)/config.h),)
 	$(D)rm -f $(INCDIR)/config.h
 	$(call log_rm,$(INCDIR)/config.h)
+endif
 
+ifneq ($(wildcard out),)
 	$(D)rm -rf out/
 	$(call log_clean,out/)
 	$(call log_rmdir,out)
-
-	$(D)rm -rf .cache/ 
-	$(call log_clean,.cache/)
-	$(call log_rmdir,.cache)
-
 endif
 
+ifneq ($(wildcard .cache),)
+	$(D)rm -rf .cache/
+	$(call log_clean,.cache/)
+	$(call log_rmdir,.cache)
+endif
+
+endif # ifeq ($(OS),Windows_NT)
+
 ## Alias
-mrproper: clear
+mrproper: clean
 
 
 # Clear cache, KConfig current configuration, venv, VSCode cache and PlatformIO dir
@@ -103,39 +119,55 @@ ifeq ($(OS),Windows_NT)
 
 ## Powershell
 cleanup: clean
-	$(D)rm -Force -Confirm .venv/
+ifneq ($(wildcard .venv),)
+	$(D)del /F /Q .venv\\
 	$(call log_clean,.venv/)
 	$(call log_rmdir,.venv)
+endif
 
-	$(D)rm -Force .pio/
+ifneq ($(wildcard .pio),)
+	$(D)del /F .pio\\
 	$(call log_clean,.pio/)
 	$(call log_rmdir,.pio)
+endif
 
-	$(D)rm -Force -Confirm .vscode\c_cpp_properties.json
-	$(call log_rm,.vscode\c_cpp_properties.json)
+ifneq ($(wildcard .vscode/c_cpp_properties.json),)
+	$(D)del /F /Q .vscode\c_cpp_properties.json
+	$(call log_rm,.vscode/c_cpp_properties.json)
+endif
 
-	$(D)rm -Force -Confirm .vscode\launch.json
-	$(call log_rm,.vscode\launch.json)
+ifneq ($(wildcard .vscode/launch.json),)
+	$(D)del /F /Q include\config.h
+	$(call log_rm,.vscode/launch.json)
+endif
 
-else
+else # ifeq ($(OS),Windows_NT)
 
 ## Sh/Bash/ZSH
 cleanup: clean
+ifneq ($(wildcard .venv),)
 	$(D)rm -rf .venv/
 	$(call log_clean,.venv/)
 	$(call log_rmdir,.venv)
+endif
 
+ifneq ($(wildcard .pio),)
 	$(D)rm -rf .pio/
 	$(call log_clean,.pio/)
 	$(call log_rmdir,.pio)
+endif
 
+ifneq ($(wildcard .vscode\c_cpp_properties.json),)
 	$(D)rm -f .vscode\c_cpp_properties.json
 	$(call log_rm,.vscode\c_cpp_properties.json)
+endif
 
+ifneq ($(wildcard .vscode\launch.json),)
 	$(D)rm -f .vscode\launch.json
 	$(call log_rm,.vscode\launch.json)
-
 endif
+
+endif # ifeq ($(OS),Windows_NT)
 
 ######################
 # Non-file targets
