@@ -55,6 +55,27 @@ env_%: set_version
 	@echo " PIO    $*"
 
 
+# Clear cache and KConfig current configuration
+ifeq ($(OS),Windows_NT)
+
+# Powershell
+clear:
+	$(D)rm -Force -Confirm .config
+	$(D)rm -Force -Confirm $(INCDIR)/config.h
+	$(D)rm -Force -Confirm out/
+	$(D)rm -Force -Confirm .cache/
+
+else
+
+# Sh/Bash/ZSH
+clear:
+	$(D)rm -f .config
+	$(D)rm -f $(INCDIR)/config.h
+	$(D)rm -rf out/
+	$(D)rm -rf .cache/ 
+
+endif
+
 ######################
 # Non-file targets
 .PHONY += all make build env_%
