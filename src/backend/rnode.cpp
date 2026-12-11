@@ -319,7 +319,7 @@ bool begin() {
     console->println("INFO: Configuring advertising");
     NimBLEAdvertising* bleAdvertising = NimBLEDevice::getAdvertising();
     bleAdvertising->addServiceUUID(NUS_SERVICE_UUID);
-    bleAdvertising->setName(CONFIG_RNODE_BLE_NAME);
+    bleAdvertising->setName(CONFIG_RNODE_BLE_NAME); // Must start with "RNode"
 
     console->println("INFO: Starting advertising");
     bleAdvertising->start();

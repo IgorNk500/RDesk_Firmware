@@ -56,4 +56,7 @@
 #define RNODE_VERSION {0x01, 0x4B} // [major, minor]; 1.75 (CE)
 #endif
 
+// BLE Name //
+#define RNODE_BLE_NAME "RNode RDesk" // Must start with "RNode"
+
 #endif // _RB_CONFIG_H

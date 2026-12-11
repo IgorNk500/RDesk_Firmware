@@ -63,6 +63,7 @@ CONFIG_RNS_LOG_LEVEL_DBG=y
 # RNode communication
 #
 CONFIG_KISS_BUFFER_SIZE=512
+CONFIG_RNODE_BLE_NAME="RNode RDesk"
 
 #
 # Device passport

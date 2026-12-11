@@ -159,6 +159,14 @@ config KISS_BUFFER_SIZE
       Buffer size for KISS protocol reciver
       Maximal: 512
 
+config RNODE_BLE_NAME
+    string "BLE name"
+    default "RNode RDesk"
+    help
+      BLE device and advertising name for RNode mode
+      Must start with "RNode"
+      Default: RNode RDesk
+
 menu "Device passport"
 
     comment "Device identifiers for RNode only"
