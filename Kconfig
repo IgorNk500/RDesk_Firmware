@@ -1,0 +1,194 @@
+# RDesk Firmware configuration
+mainmenu "RDesk Firmware configuration"
+
+
+config VERBOSE
+    bool "Verbose"
+    default n
+    help
+      Enable extended logging for modes
+      in Serial and In-Mode console
+
+
+menu "Debug via serial monitor"
+
+config SERIAL_SPEED
+    int "Serial speed"
+    range 1 4294967295
+    default 115200
+    help
+      Serial speed in boud. Set your serial monitor speed.
+      Recommended to use speed from platformio.ini "monitor_speed" field.
+      Recommended 115200.
+
+endmenu # Debug via serial monitor
+
+
+menu "Preloader"
+
+config PRELOADER_CONSOLE_TEXT_SIZE
+    int "PreloaderConsole text size"
+    range 1 5
+    default 2
+    help
+      Text size for Adafruit font
+      Recommended to use small number
+
+endmenu # Preloader
+
+
+menu "Controls"
+
+comment "Button controls not realized yet"
+
+menu "Joystick"
+
+    config JOYSTICK_READ_RESOLUTION
+        int "Analog read resolution"
+        range 1 256
+        default 12
+        help
+          analogReadResolution() for joystick
+    
+    config JOYSTICK_DEADZONE
+        int "Dead zone"
+        range 0 256
+        default 30
+        help
+          "Dead zone" for joystick
+          See GyverJoy source code for more info
+
+    config JOYSTICK_NORM_CHANGE
+        int "Normal change"
+        range 0 255
+        default 25
+        help
+          Joystick normal (no action) change
+
+endmenu # Joystick
+
+endmenu # Controls
+
+
+menu "Display"
+
+config DISPLAY_03C
+    bool "Use 03C I2C address"
+    default n
+    help
+      Use 03C I2C address for display instead of 03D
+      Select, if you use not original display
+
+config DISPLAY_SPEED
+    int "I2C bus speed"
+    range 100000 800000
+    default 800000
+    help
+      I2C bus speed for display.
+      In Hz
+
+config DISPLAY_SPLASH
+    int "Adafruit splash time"
+    range 0 10000
+    default 2000
+    help
+      Adafruit splash screen time (on boot) in ms.
+      Set 0 for disable the splash
+
+endmenu # Display
+
+
+menu "In-Mode console (terminal)"
+
+config CONSOLE_MAX_LINES
+    int "Max lines in memory"
+    range 1 255
+    default 32
+
+config CONSOLE_VISIBLE_LINES
+    int "Max visible lines"
+    range 1 CONSOLE_MAX_LINES
+    default 6
+    help
+      6: recommended for 64px (without SmoothPage title)
+
+config CONSOLE_LINE_LEN
+    int "Max line length + '\0'"
+    range 1 101
+    default 22
+
+config CONSOLE_FORMATTED_BUFFER_SIZE
+    int "Buffer size for printf()"
+    range 1 1024
+    default 128
+
+endmenu # In-Mode console (terminal)
+
+
+menu "RNode communication"
+
+config KISS_BUFFER_SIZE
+    int "KISS buffer size"
+    range 1 512
+    default 512
+    help
+      Buffer size for KISS protocol reciver
+      Maximal: 512
+
+menu "Device passport"
+
+    comment "Device identifiers for RNode only"
+    comment "See hex-codes in"
+    comment "              https://github.com/markqvist/RNode_Firmware/blob/master/Boards.h"
+    comment "              and"
+    comment "              https://github.com/liberatedsystems/RNode_Firmware_CE/blob/master/Boards.h"
+
+    config BOARD
+        hex "Board code"
+        range 0x00 0xFF
+        default 0x35
+        help
+          RNode board code
+          0x35 for Generic ESP32
+
+    config PLATFORM
+        hex "Platform code"
+        range 0x00 0xFF
+        default 0x80
+        help
+          RNode platform code
+          0x80 for ESP32
+
+    config DEVICE_MCU
+        hex "MCU code"
+        range 0x00 0xFF
+        default 0x00
+        help
+          RNode MCU code
+          0x00 for ESP32
+
+    menu "RNode version"
+
+        comment "Default: 1.75"
+
+        config RNODE_VERSION_MAJOR
+            int "Major (1..255)"
+            range 1 255
+            default 1
+            help
+              Major RNode version
+              Default 1
+        
+        config RNODE_VERSION_MINOR
+            int "Minor (0..255)"
+            range 0 255
+            default 75
+            help
+              Minor RNode version
+              Default 75
+
+    endmenu # RNode version
+
+endmenu # Device passport
+
+endmenu # RNode communication

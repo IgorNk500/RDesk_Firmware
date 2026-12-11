@@ -52,4 +52,8 @@
 #define DEVICE_MCU 0x00 // ESP32
 #endif
 
+#ifndef RNODE_VERSION
+#define RNODE_VERSION {0x01, 0x4B} // [major, minor]; 1.75 (CE)
+#endif
+
 #endif // _RB_CONFIG_H
