@@ -30,3 +30,6 @@ include/config.h
 
 # Ignore output dir
 out/
+
+# Ignore Python virtual environment for kconfiglib
+.venv/

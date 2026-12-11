@@ -1,3 +1,10 @@
 # Scripts includes
 
-include scripts/set_version/Makefile
+# Path to current Makefile dir
+SCRIPTS := $(dir $(lastword $(MAKEFILE_LIST)))
+
+# Simple version changer for platformio.ini file
+include $(SCRIPTS)/set_version/Makefile
+
+# KConfig for Python (KConfigLib) targets for Makefile
+include $(SCRIPTS)/kconfig/Makefile

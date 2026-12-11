@@ -1,8 +1,15 @@
 # Makefile target for set_version.py
 # Simple version changer for platformio.ini file
-SCRIPT_SET_VERSION := scripts/set_version
 
+# Path to current Makefile dir
+SCRIPT_SET_VERSION := $(dir $(lastword $(MAKEFILE_LIST)))
+
+ifeq ($(CURDIR),$(SCRIPT_SET_VERSION))
 ROOT                    ?= ../..
+else
+ROOT                    ?= $(CURDIR)
+endif
+
 PLATFORMIO_INI          ?= platformio.ini
 PLATFORMIO_INI_ENCODING ?= utf-8
 
@@ -25,4 +32,5 @@ set_version:
 change_version: set_version
 
 
+# Non-file targets declaration
 .PHONY += set_version change_version
