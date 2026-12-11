@@ -66,8 +66,7 @@ defconfig_%: kconfig_install
 def_%: defconfig_%
 
 ### Default (empty) config loader
-defconfig:
-	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m defconfig --kconfig $(KCONFIG) $(DEFCONFIGS_PATH)/defconfig
+defconfig: defconfig_defconfig
 
 #### Alias
 def: defconfig
@@ -82,8 +81,7 @@ savedef_%: savedefconfig_%
 
 
 ### Default (empty) config saver
-savedefconfig: kconfig_install
-	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m savedefconfig --kconfig $(KCONFIG) --out $(DEFCONFIGS_PATH)/defconfig
+savedefconfig: savedefconfig_defconfig
 
 #### Alias
 savedef: savedefconfig
