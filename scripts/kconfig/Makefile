@@ -57,7 +57,8 @@ guiconfig: kconfig_install
 
 
 ### Header generator
-genconfig: kconfig_install
+include $(SCRIPT_KCONFIG)/genconfig_prepare.mk
+genconfig: kconfig_install _genconfig_prepare
 	$(D)$(PYTHON_VENV_PYTHON) $(_KCONFIG_OPTIM) -m genconfig --header-path $(GENCONFIG_HEADER) $(KCONFIG)
 	$(call logsolo_gen,$(INCDIR)/$(CONFIG_HEADER))
 
@@ -153,6 +154,7 @@ savedef_help: savedef_usage
 .PHONY += oldconfig_usage config_usage menuconfig_usage guiconfig_usage genconfig_usage defconfig_usage def_usage savedefconfig_usage savedef_usage
 .PHONY += oldconfig_help config_help menuconfig_help guiconfig_help genconfig_help defconfig_help def_help savedefconfig_help savedef_help
 
+# Non-file targets for templates
 ifneq ($(filter defconfig_%,$(MAKECMDGOALS)),)
 .PHONY += $(filter defconfig_%,$(MAKECMDGOALS))
 endif
