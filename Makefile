@@ -201,4 +201,9 @@ endif # ifeq ($(OS),Windows_NT)
 
 ######################
 # Non-file targets
-.PHONY += all make prepare build env_% clean mrproper cleanup
+.PHONY += all make prepare build clean mrproper cleanup
+
+# Non-file targets for templates
+ifneq ($(filter env_%,$(MAKECMDGOALS)),)
+.PHONY += $(filter env_%,$(MAKECMDGOALS))
+endif
