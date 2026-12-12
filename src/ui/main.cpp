@@ -5,7 +5,7 @@
 */
 #include "main.hpp"
 
-#include <locale.h>
+#include <copyright.h>
 #include <version_overwrite.h>
 #include <ui_specials.h>
 

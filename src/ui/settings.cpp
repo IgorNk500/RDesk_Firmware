@@ -5,6 +5,7 @@
 */
 #include "settings.hpp"
 
+#include <copyright.h>
 #include <version_overwrite.h>
 #include <ui_specials.h>
 
