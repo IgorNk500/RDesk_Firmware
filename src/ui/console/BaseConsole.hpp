@@ -69,7 +69,11 @@ namespace ReticulumBridge {
 
         // Event handler
         // On new event
-        void event(SmoothUI&, SmoothEvent e) override;
+        void event(SmoothUI& ui, SmoothEvent e) override;
+
+        
+        ///// ON PAGE CLOSE /////
+        virtual void onClose(SmoothUI&) = 0;
     
     };
 }

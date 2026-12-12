@@ -171,25 +171,36 @@ namespace ReticulumBridge {
 
     // Event handler
     // On new event
-    void BaseConsole::event(SmoothUI&, SmoothEvent e) {
+    void BaseConsole::event(SmoothUI& ui, SmoothEvent e) {
         uint8_t maxScroll = (_count > VISIBLE_LINES) ? (_count - VISIBLE_LINES) : 0;
 
         if (e == SmoothEvent::Prev && _scrollOffset < maxScroll) {
             _scrollOffset++;
             _update_required = true;
+
+            return;
             //return true;
         }
         if (e == SmoothEvent::Next && _scrollOffset > 0) {
             _scrollOffset--;
             _update_required = true;
+
+            return;
             //return true;
         }
         if (e == SmoothEvent::Select) {
             _scrollOffset = 0;
             _update_required = true;
+
+            return;
             //return true;
         }
         if (e == SmoothEvent::Back) {
+            // Close the page
+            this->onClose(ui);
+            ui.back();
+
+            return;
             //return false;
         }
 
