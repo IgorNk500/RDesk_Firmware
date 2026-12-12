@@ -201,4 +201,4 @@ endif # ifeq ($(OS),Windows_NT)
 
 ######################
 # Non-file targets
-.PHONY += all make build env_% clean mrproper cleanup
+.PHONY += all make prepare build env_% clean mrproper cleanup
