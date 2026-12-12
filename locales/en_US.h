@@ -1,4 +1,4 @@
-/* locale.h
+/* en_US.h
  * Localization file
  *
  * Localization ID format:
@@ -60,13 +60,8 @@
 #pragma region SHARED LOCALES
 
 #define MENU_SHARED_NAME "Reticulum Bridge"
-
-#ifndef NO_COPYRIGHT // You can disable copyright via -DNO_COPYRIGHT in compiler flags
-#define MENU_SHARED_COPYRIGHT "Copyright (c) 2026 IgorNk500"
-#endif
-
-#define MENU_SHARED_YES "Yes"
-#define MENU_SHARED_NO  "No"
+#define MENU_SHARED_YES  "Yes"
+#define MENU_SHARED_NO   "No"
 
 #pragma endregion
 

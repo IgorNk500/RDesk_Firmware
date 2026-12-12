@@ -28,6 +28,9 @@ compile_commands.json
 # Ignore auto generated config
 include/config.h
 
+# Ignore selected locale
+include/locale.h
+
 # Ignore output dir
 out/
 

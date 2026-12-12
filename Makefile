@@ -58,7 +58,6 @@ env_%: set_version genconfig
 # Clear cache and KConfig current configuration
 ifeq ($(OS),Windows_NT)
 
-## Powershell
 clean:
 ifneq ($(wildcard .config),)
 	$(D)del /F /Q .config
@@ -71,8 +70,13 @@ ifneq ($(wildcard .config.old),)
 endif
 
 ifneq ($(wildcard $(INCDIR)/config.h),)
-	$(D)del /F /Q $(INCDIR)\\config.h
+	$(D)del /F /Q $(INCDIR)\config.h
 	$(call log_rm,$(INCDIR)/config.h)
+endif
+
+ifneq ($(wildcard $(INCDIR)/locale.h),)
+	$(D)del /F /Q $(INCDIR)\locale.h
+	$(call log_rm,$(INCDIR)/locale.h)
 endif
 
 ifneq ($(wildcard out),)
@@ -106,6 +110,11 @@ ifneq ($(wildcard $(INCDIR)/config.h),)
 	$(call log_rm,$(INCDIR)/config.h)
 endif
 
+ifneq ($(wildcard $(INCDIR)/locale.h),)
+	$(D)rm -f $(INCDIR)/locale.h
+	$(call log_rm,$(INCDIR)/locale.h)
+endif
+
 ifneq ($(wildcard out),)
 	$(D)rm -rf out/
 	$(call log_clean,out/)
@@ -127,7 +136,6 @@ mrproper: clean
 # Clear cache, KConfig current configuration, venv, VSCode cache and PlatformIO dir
 ifeq ($(OS),Windows_NT)
 
-## Powershell
 cleanup: clean
 ifneq ($(wildcard .venv),)
 	$(D)del /F /Q .venv\\

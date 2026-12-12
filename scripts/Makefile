@@ -14,3 +14,6 @@ include $(SCRIPTS)/logutils.mk
 
 # logutils.mk addon
 include $(SCRIPTS)/logutils_plus.mk
+
+# Locales loader
+include $(SCRIPTS)/locales.mk
