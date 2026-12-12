@@ -40,8 +40,20 @@ include scripts/Makefile
 all: build
 make: build
 
+# Prepare required files
+ifeq ($(GENCONFIG_HEADER),)
+_prepare := genconfig
+endif
+
+ifeq ($(LOCALES_TARGET),)
+_prepare += setlocale
+endif
+
+prepare: $(_prepare)
+
+
 # Build all environments
-build: set_version genconfig
+build: set_version prepare
 	$(D)$(PIO) run
 	$(call log_pio,$(PROJECT))
 
@@ -50,7 +62,7 @@ build: set_version genconfig
 
 
 # Build only one environment
-env_%: set_version genconfig
+env_%: set_version prepare
 	$(D)$(PIO) run -e $*
 	$(call log_pio,$*)
 
