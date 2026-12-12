@@ -4,6 +4,9 @@ INCDIR         ?= include
 LOCALES_TARGET := $(CURDIR)/$(INCDIR)/locale.h
 LOCALES_EMPTY  := empty.h
 
+# Includes
+#include scripts/locales.mk
+
 # Locale select template
 setlocale_empty:
 	@echo $@: cannot set template locale!
@@ -15,6 +18,7 @@ ifeq ($(OS),Windows_NT)
 else
 	$(D)cp $(LOCALES_DIR)/$*.h $(LOCALES_TARGET)
 endif
+	$(call log_cp,$(LOCALES_DIR)/$*.h,$(LOCALES_TARGET))
 	@echo $@: Changed to $* locale
 
 # Default locale: en_US
@@ -31,6 +35,7 @@ ifeq ($(OS),Windows_NT)
 else
 	$(D)cp $(LOCALES_DIR)/$(LOCALES_EMPTY).h $(LOCALES_DIR)/$*.h
 endif
+	$(call log_cp,$(LOCALES_DIR)/$(LOCALES_EMPTY).h,$(LOCALES_DIR)/$*.h)
 	@echo $@: locale generated
 	@echo $@: see in $(LOCALES_DIR)/$*.h
 ifeq ($(OS),Windows_NT)
