@@ -41,11 +41,11 @@ all: build
 make: build
 
 # Prepare required files
-ifeq ($(GENCONFIG_HEADER),)
+ifeq ($(wildcard $(GENCONFIG_HEADER)),)
 _prepare := genconfig
 endif
 
-ifeq ($(LOCALES_TARGET),)
+ifeq ($(wildcard $(LOCALES_TARGET)),)
 _prepare += setlocale
 endif
 
