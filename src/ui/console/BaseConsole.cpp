@@ -31,6 +31,7 @@ namespace ReticulumBridge {
     // Clear the console
     void BaseConsole::clear() {
         _head = 0;
+        _position = 0;
         _count = 0;
         _scrollOffset = 0;
         _lines[0][0] = '\0';
@@ -198,6 +199,9 @@ namespace ReticulumBridge {
             //return true;
         }
         if (e == SmoothEvent::Back) {
+            // Reset variables and buffer
+            this->clear();
+
             // Close the page
             this->onClose(ui);
             ui.back();
