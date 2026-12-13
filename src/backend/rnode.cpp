@@ -278,9 +278,7 @@ class RNodeRxCallbacks : public NimBLECharacteristicCallbacks {
  *   @param new_console BaseConsole logging console for current mode
  *   @note !!! WARNING !!! SET CONSOLE BEFORE rnode_setup() call!
  */
-void set_console(ReticulumBridge::BaseConsole *new_console) {
-    console = new_console;
-}
+void set_console(ReticulumBridge::BaseConsole *new_console) { console = new_console; }
 
 
 /*!
