@@ -37,7 +37,7 @@ ifeq ($(OS),Windows_NT) # Windows
 # $(2) - in
 # $(3) - out
 define log
-	@$(log_cmd)  $(1)    $(2) > $(3)
+	@$(log_cmd)  $(1)    $(2) ^> $(3)
 endef
 
 else # Linux
