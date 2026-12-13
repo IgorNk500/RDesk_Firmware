@@ -206,4 +206,6 @@ namespace ReticulumBridge {
 
         //return false;
     }
+
+    void BaseConsole::onClose(SmoothUI&) {}
 }

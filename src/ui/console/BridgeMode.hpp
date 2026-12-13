@@ -7,6 +7,25 @@
 #define _BRIDGE_MODE_HPP
 #include "BaseConsole.hpp"
 
+#include <locale.h>
+#include "BaseConsole.hpp"
 
+// Reticulum Bridge namespace
+namespace ReticulumBridge {
+
+    // RNode mode console. Based on BaseConsole
+    class BridgeMode : public BaseConsole {
+    public:
+        bool status; // Backend status
+
+        BridgeMode(const char* n_title = MENU_BRIDGE_TITLE);
+
+        bool begin();
+        bool stop();
+
+        void onClose(SmoothUI&) override;
+    };
+
+} // namespace ReticulumBridge
 
 #endif // _BRIDGE_MODE_HPP

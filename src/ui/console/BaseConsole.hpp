@@ -73,7 +73,7 @@ namespace ReticulumBridge {
 
 
         // On Page close
-        virtual void onClose(SmoothUI&) = 0;
+        virtual void onClose(SmoothUI&);
     
     };
 }

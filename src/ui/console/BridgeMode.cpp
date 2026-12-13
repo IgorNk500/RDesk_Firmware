@@ -4,3 +4,25 @@
  * BRIDGE MODE
  */
 #include "BridgeMode.hpp"
+
+#include "backend/rnode.hpp"
+using namespace RNode;
+
+// Reticulum Bridge namespace
+namespace ReticulumBridge {
+
+    BridgeMode::BridgeMode(const char* n_title) : BaseConsole(n_title), status(false) {}
+
+    bool BridgeMode::begin() {
+
+    }
+
+    bool BridgeMode::stop() {
+
+    }
+
+    void BridgeMode::onClose(SmoothUI&) {
+        this->stop();
+    }
+
+} // namespace ReticulumBridge
