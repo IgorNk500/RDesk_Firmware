@@ -1,7 +1,7 @@
 # Locales loader (see locales/README.md)
-LOCALES_DIR    := $(CURDIR)/locales
+LOCALES_DIR    := locales
 INCDIR         ?= include
-LOCALES_TARGET := $(CURDIR)/$(INCDIR)/locale.h
+LOCALES_TARGET := $(INCDIR)/locale.h
 LOCALES_EMPTY  := empty.h
 
 # Includes
@@ -14,9 +14,9 @@ setlocale_empty:
 
 setlocale_%:
 ifeq ($(OS),Windows_NT)
-	$(D)copy /V /Y "$(LOCALES_DIR)\$*.h" "$(LOCALES_TARGET)" > nul
+	$(D)copy /V /Y "$(CURDIR)/$(LOCALES_DIR)\$*.h" "$(CURDIR)/$(LOCALES_TARGET)" > nul
 else
-	$(D)cp $(LOCALES_DIR)/$*.h $(LOCALES_TARGET)
+	$(D)cp $(CURDIR)/$(LOCALES_DIR)/$*.h $(CURDIR)/$(LOCALES_TARGET)
 endif
 	$(call log_cp,$(LOCALES_DIR)/$*.h,$(LOCALES_TARGET))
 	@echo $@: Changed to $* locale
