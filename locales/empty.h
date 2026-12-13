@@ -39,6 +39,7 @@
 #pragma region RNODE MENU
 
 #define MENU_RNODE_TITLE ""
+#define MENU_RNODE_TEXT  ""
 
 #pragma endregion
 

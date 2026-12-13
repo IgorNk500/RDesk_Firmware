@@ -39,6 +39,7 @@
 #pragma region RNODE MENU
 
 #define MENU_RNODE_TITLE "LoRa RNode mode"
+#define MENU_RNODE_TEXT  "All ready. Continue?"
 
 #pragma endregion
 
