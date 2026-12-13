@@ -1,4 +1,4 @@
-/* backend/rnode/emulator.cpp
+/* backend/rnode.cpp
  * RNode protocol realization via KISS protocol and NimBLE library
  *
  * KISS - Keep It Simple, Stupid

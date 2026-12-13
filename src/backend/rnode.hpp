@@ -1,4 +1,4 @@
-/* backend/rnode/emulator.hpp: header for backend/rnode/emulator.cpp
+/* backend/rnode.hpp: header for backend/rnode.cpp
  * RNode protocol emulation via KISS protocol and NimBLE library
  *
  * KISS - Keep It Simple, Stupid
