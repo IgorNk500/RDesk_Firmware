@@ -37,5 +37,5 @@ namespace ReticulumBridge {
 
     }
 
-    BridgeMenu bridgeMenu;
+    BridgeMenu bridgeMenu = {};
 }

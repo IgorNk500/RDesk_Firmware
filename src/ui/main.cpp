@@ -56,6 +56,6 @@ namespace ReticulumBridge {
         }
     }
 
-    MainMenu mainMenu;
+    MainMenu mainMenu = {};
 }
 

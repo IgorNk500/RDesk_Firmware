@@ -30,5 +30,5 @@ namespace ReticulumBridge {
 
     }
 
-    SettingsMenu settingsMenu;
+    SettingsMenu settingsMenu = {};
 }

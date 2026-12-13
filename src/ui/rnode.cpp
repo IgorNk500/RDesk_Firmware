@@ -32,5 +32,5 @@ namespace ReticulumBridge {
 
     }
 
-    RNodeMenu rnodeMenu;
+    RNodeMenu rnodeMenu = {};
 }
