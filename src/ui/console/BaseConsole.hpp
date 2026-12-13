@@ -72,6 +72,9 @@ namespace ReticulumBridge {
         void event(SmoothUI& ui, SmoothEvent e) override;
 
 
+        // On Page open
+        virtual void onOpen(SmoothUI&);
+
         // On Page close
         virtual void onClose(SmoothUI&);
     
