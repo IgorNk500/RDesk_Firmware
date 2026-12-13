@@ -25,17 +25,19 @@ namespace ReticulumBridge {
         set_console(this);
 
         this->println(log_info("Preparing complete; Running entry"));
+        status = true;
         return begin();
     }
 
     bool RNodeMode::stop() {
+        if (!status) return false;
         return end();
     }
 
     void RNodeMode::onOpen(SmoothUI&)  { this->begin(); }
     void RNodeMode::onClose(SmoothUI&) { this->stop();  }
 
-    
+
     RNodeMode rnodeMode = {};
 
 } // namespace ReticulumBridge
