@@ -37,7 +37,7 @@ ifeq ($(OS),Windows_NT) # Windows
 # $(2) - in
 # $(3) - out
 define log
-	@$(log_cmd)  $(1)    $(2) ^> $(3)
+	@$(log_cmd)  $(1) $(2) ^> $(3)
 endef
 
 else # Linux
@@ -46,7 +46,7 @@ else # Linux
 # $(2) - in
 # $(3) - out
 define log
-	@$(log_cmd) " $(1)    $(2) > $(3)"
+	@$(log_cmd) " $(1) $(2) > $(3)"
 endef
 
 endif # ifeq ($(OS),Windows_NT) # Windows
@@ -57,7 +57,7 @@ ifeq ($(OS),Windows_NT) # Windows
 # $(1) - message
 # $(2) - target
 define logsolo
-	@$(log_cmd)  $(1)    $(2)
+	@$(log_cmd)  $(1) $(2)
 endef
 
 else # Linux
@@ -65,7 +65,7 @@ else # Linux
 # $(1) - message
 # $(2) - target
 define logsolo
-	@$(log_cmd) " $(1)    $(2)"
+	@$(log_cmd) " $(1) $(2)"
 endef
 
 endif # ifeq ($(OS),Windows_NT) # Windows
@@ -85,23 +85,23 @@ endif # NO_LOGGER
 # $(1) - in
 # $(2) - out
 define log_gen # generate file (ex. from config)
-	$(call log,GEN,$(1),$(2))
+	$(call log,GEN   ,$(1),$(2))
 endef
 
 # $(1) - target
 define log_build # project build
-	$(call logsolo,BUILD,$(1))
+	$(call logsolo,BUILD ,$(1))
 endef
 
 # $(1) - target
 define log_exec # execute program
-	$(call logsolo,EXEC,$(1))
+	$(call logsolo,EXEC  ,$(1))
 endef
 
 # $(1) - in
 # $(2) - out
 define log_cp # copy
-	$(call log,COPY,$(1),$(2))
+	$(call log,COPY  ,$(1),$(2))
 endef
 
 # $(1) - target
@@ -111,33 +111,33 @@ endef
 
 # $(1) - target
 define log_clear # clear
-	$(call logsole,CLEAR,$(1))
+	$(call logsole,CLEAR ,$(1))
 endef
 
 # $(1) - target
 define log_clean # clean
-	$(call logsole,CLEAN,$(1))
+	$(call logsole,CLEAN ,$(1))
 endef
 
 # $(1) - in
 # $(2) - out
 define log_mv # move
-	$(call log,MOVE,$(1),$(2))
+	$(call log,MOVE  ,$(1),$(2))
 endef
 
 # $(1) - target
 define log_mkdir # mkdir
-	$(call logsolo,MKDIR,$(1))
+	$(call logsolo,MKDIR ,$(1))
 endef
 
 # $(1) - target
 define log_rmdir # rmdir
-	$(call logsolo,RMDIR,$(1))
+	$(call logsolo,RMDIR ,$(1))
 endef
 
 ##### LOGSOLO VERSION #####
 
 # $(1) - out
 define logsolo_gen # generate file (ex. from config)
-	$(call logsolo,GEN,$(1))
+	$(call logsolo,GEN   ,$(1))
 endef
