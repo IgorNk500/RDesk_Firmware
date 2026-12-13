@@ -25,4 +25,6 @@ namespace ReticulumBridge {
         this->stop();
     }
 
+    RNodeMode rnodeMode = {};
+
 } // namespace ReticulumBridge

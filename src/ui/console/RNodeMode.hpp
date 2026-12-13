@@ -8,6 +8,10 @@
 #include <locale.h>
 #include "BaseConsole.hpp"
 
+#ifndef EXTERN
+#define EXTERN extern
+#endif
+
 // Reticulum Bridge namespace
 namespace ReticulumBridge {
 
@@ -23,6 +27,8 @@ namespace ReticulumBridge {
 
         void onClose(SmoothUI&) override;
     };
+
+    EXTERN RNodeMode rnodeMode;
 
 } // namespace ReticulumBridge
 
