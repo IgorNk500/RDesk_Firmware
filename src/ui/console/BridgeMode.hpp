@@ -27,11 +27,12 @@ namespace ReticulumBridge {
         bool begin();
         bool stop();
 
+        void onOpen(SmoothUI&) override;
         void onClose(SmoothUI&) override;
     };
 
     EXTERN BridgeMode bridgeMode;
-    
+
 } // namespace ReticulumBridge
 
 #endif // _BRIDGE_MODE_HPP
