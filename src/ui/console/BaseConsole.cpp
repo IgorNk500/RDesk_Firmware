@@ -48,8 +48,10 @@ namespace ReticulumBridge {
         for (size_t i = 0; text[i] != '\0'; i++) {
             char c = text[i];
 
-            // \r ignored
-            if (c == '\r') continue;
+            if (c == '\r') {
+                _position = 0; // Reset position
+                continue;
+            };
 
             if (c == '\n') {
                 newLine();
