@@ -253,6 +253,7 @@ config PIN_DISPLAY_RESET
       or -1 if sharing Arduino reset pin.
       Default: -1
 
+
 comment "----- Joystick -----"
 config PIN_JS_HORZ
     int "Horz (VRx)"
@@ -268,5 +269,73 @@ config PIN_JS_SEL
     int "Select (SW)"
     range 2 $(MAX_GPIO_NUMBER)
     default $(PIN_JS_SEL_DEFAULT)
+
+
+comment "----- LoRa -----"
+menu "LoRa radio module"
+    comment "Module: SX1262"
+    config PIN_LORA_SCK
+        int "SCK"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_SCK_DEFAULT)
+
+    config PIN_LORA_MISO
+        int "MISO"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_MISO_DEFAULT)
+
+    config PIN_LORA_MOSI
+        int "MOSI"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_MOSI_DEFAULT)
+
+    config PIN_LORA_NSS
+        int "NSS / CS"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_NSS_DEFAULT)
+
+    config PIN_LORA_DIO1
+        int "Data IO 1 (DIO1)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_DIO1_DEFAULT)
+
+    config PIN_LORA_RST
+        int "Reset (RST)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_RST_DEFAULT)
+
+    config PIN_LORA_BUSY
+        int "Busy (BUSY)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_BUSY_DEFAULT)
+    
+    comment "----- AMPLIFIER -----"
+
+    config LORA_FEM_ENABLED
+        bool "Enable amplifier (FEM)"
+        default f
+        help
+          Check if your module supports FEM
+    
+    config PIN_LORA_FEM_PWR
+        int "FEM Power (PWR)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_FEM_PWR_DEFAULT)
+        depends on LORA_FEM_ENABLED
+    
+    config PIN_LORA_FEM_EN
+        int "FEM Enable (EN or CSD)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_FEM_EN_DEFAULT)
+        depends on LORA_FEM_ENABLED
+    
+    config PIN_LORA_FEM_PA
+        int "FEM PA mode (PA)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_LORA_FEM_PA_DEFAULT)
+        depends on LORA_FEM_ENABLED
+
+
+endmenu # LoRa radio module
 
 endmenu # Pins
