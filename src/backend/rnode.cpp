@@ -276,7 +276,7 @@ class RNodeRxCallbacks : public NimBLECharacteristicCallbacks {
 /*!
  *  @brief Set new logging console
  *   @param new_console BaseConsole logging console for current mode
- *   @note !!! WARNING !!! SET CONSOLE BEFORE rnode_setup() call!
+ *   @note !!! WARNING !!! SET CONSOLE BEFORE begin() call!
  */
 void set_console(ReticulumBridge::BaseConsole *new_console) { console = new_console; }
 
@@ -326,6 +326,48 @@ bool begin() {
     console->println("Waiting for connection...");
 
     return true;
+}
+
+/*!
+ *  @brief Stop backend normally
+ *   @return Status: `true` - completed; `false` - backend not running
+ */
+bool end() {
+    if (bleServer == nullptr) return false;
+
+    console->println("INFO: Sthutting down...");
+    console->println("Please, wait");
+
+    // Stop advertising
+    NimBLEDevice::stopAdvertising();
+
+    // Disconnect devices
+    //if (deviceConnected) {
+    //  NimBLEDevice::disconnectAll();
+    //}
+
+    // Deinit and dealloc callbacks, servers, objects and etc.
+    // NimBLEDevice::deinit(true) automatically disconnects devices
+    if (!NimBLEDevice::deinit(true)) {
+        console->println("ERR: Cannot shutdown fully");
+        console->println('TIP: Try reboot device (only via "Reboot" in main screen!!!)');
+    }
+
+    // Set to NULL pointer for security
+    bleServer = nullptr;
+    bleCharacteristic = nullptr;
+
+    // Reset values to default
+    deviceConnected = false;
+    radioEnabled = false;
+
+    // Reset KISS parser
+    kiss_bufferIndex = 0;
+    kiss_inFrame = false;
+    kiss_escapeNext = false;
+
+    // Remove pointer to console
+    console = nullptr;
 }
 
 #pragma endregion // Functions

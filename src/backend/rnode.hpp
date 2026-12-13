@@ -19,7 +19,7 @@ namespace RNode {
 /*!
  *  @brief Set new logging console
  *   @param new_console BaseConsole logging console for current mode
- *   @note !!! WARNING !!! SET CONSOLE BEFORE rnode_setup() call!
+ *   @note !!! WARNING !!! SET CONSOLE BEFORE begin() call!
  */
 EXTERN void set_console(ReticulumBridge::BaseConsole *new_console);
 
@@ -28,6 +28,12 @@ EXTERN void set_console(ReticulumBridge::BaseConsole *new_console);
  *   @return Status: `true` - completed; `false` - set console via set_console() 
  */
 EXTERN bool begin();
+
+/*!
+ *  @brief Stop backend normally
+ *   @return Status: `true` - completed; `false` - backend not running
+ */
+EXTERN bool end();
 
 #pragma endregion // Functions
 
