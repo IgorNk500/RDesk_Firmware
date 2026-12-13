@@ -9,6 +9,8 @@
 #include <version_overwrite.h>
 #include <ui_specials.h>
 
+#include "console/RNodeMode.hpp"
+
 // Reticulum Bridge namespace
 namespace ReticulumBridge {
 
@@ -18,7 +20,9 @@ namespace ReticulumBridge {
         // Initialize components
 #pragma region MENU
 
-        //addMenu(MENU_BRIDGE_NEXT, );
+        addInfo(MENU_RNODE_TEXT, "");
+
+        addMenu(MENU_BRIDGE_NEXT, &ReticulumBridge::rnodeMode);
 
         #ifdef MENU_SHARED_NAME
         addInfo(MENU_SHARED_NAME, versionize(VERSION));
