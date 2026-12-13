@@ -21,7 +21,7 @@ namespace RNode {
  *   @param new_console BaseConsole logging console for current mode
  *   @note !!! WARNING !!! SET CONSOLE BEFORE rnode_setup() call!
  */
-EXTERN void set_console(ReticulumBridge::BaseConsole new_console);
+EXTERN void set_console(ReticulumBridge::BaseConsole *new_console);
 
 /*!
  *  @brief Configure and run backend
