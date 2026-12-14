@@ -82,10 +82,17 @@ config DISPLAY_03C
       Use 03C I2C address for display instead of 03D.
       Select, if you use not original display
 
+config DISPLAY_UHIGH_SPEED
+    bool "Ultra-High speed (800MHz) supported"
+    default n
+    help
+      If you use SSD1315 display chip
+
 config DISPLAY_SPEED
     int "I2C bus speed"
     range 100000 800000
-    default 800000
+    default 800000 if DISPLAY_UHIGH_SPEED
+    default 400000
     help
       I2C bus speed for display.
       In Hz
