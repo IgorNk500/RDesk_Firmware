@@ -236,7 +236,7 @@ source "Kconfig.pins" # Include default pins definition
 menu "Pins"
 
 # Number of GPIO pins (0..MAX_GPIO_NUMBER)
-MAX_GPIO_NUMBER := 39
+MAX_GPIO_NUMBER := 48
 
 comment "----- Display -----"
 comment "On an arduino UNO:       A4(SDA), A5(SCL/SCK)"
