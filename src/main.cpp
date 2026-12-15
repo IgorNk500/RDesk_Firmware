@@ -18,6 +18,7 @@
  * See LICENSE, NOTICE and COPYRIGHT.md files
  */
 #include <Arduino.h>
+#include <esp_sleep.h>
 #include <optional>
 
 #pragma region Includes
@@ -38,12 +39,20 @@
 // VEXT controller for Heltec WiFi LoRa 32 V4 and V3 boards
 #include <devices/vext.h>
 
-// Joystick driver and display define
-#include <smooth.h>
+// Wakeup from Deep Sleep pin
+#include <devices/wakeup.h>
+
+#if PIN_WAKEUP != GPIO_NUM_0
+// RTC pins pullup/pulldown functions
+#include <driver/rtc_io.h>
+#endif
 
 ////////////////////////////
 
 ///// USER INTERFACE AND ETC. INCLUDES /////
+
+// SmoothUI wrapper
+#include <smooth.h>
 
 // Initialization console
 #include "preloader/PreloaderConsole.hpp"
@@ -90,6 +99,14 @@ void setup() {
     Serial.print('\n');
 
     Serial.println(log_info("Bootstrapping..."));
+
+    Serial.println(log_info("Initializing RTC"));
+#if PIN_WAKEUP != GPIO_NUM_0
+    // Enable pullup and disable pulldown for custom pins. GPIO 0 consists PHYSICAL resistor
+    rtc_gpio_pullup_en(PIN_WAKEUP);
+    rtc_gpio_pulldown_dis(PIN_WAKEUP);
+#endif
+    esp_sleep_enable_ext0_wakeup(PIN_WAKEUP, 0);
 
     // STEP 3: Initialize wire and display
     Serial.println(log_info("Initializing the display"));
