@@ -46,9 +46,49 @@ endmenu # Preloader
 
 menu "Controls"
 
-comment "Button controls not realized yet"
+choice
+    prompt "Controls type"
+    default CONTROLS_ENCODER
+
+    config CONTROLS_JOYSTICK
+        bool "Joystick"
+        help
+          Use joystick controls via SmoothJoystick
+    
+    config CONTROLS_ENCODER
+        bool "Encoder"
+        help
+          Use encoder controls via SmoothEncoder (built-in SmoothUI)
+    
+    config CONTROLS_BUTTONS
+        bool "Buttons"
+        help
+          Use buttons controls via SmoothButtons (built-in SmoothUI)
+
+endchoice
+
+menu "Encoder"
+    depends on CONTROLS_ENCODER
+
+    config PIN_ENCODER_CLK
+        int "CLK pin"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_ENCODER_CLK_DEFAULT)
+    
+    config PIN_ENCODER_DT
+        int "DT pin"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_ENCODER_DT_DEFAULT)
+
+    config PIN_ENCODER_SW
+        int "Button pin (SW)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_ENCODER_SW_DEFAULT)
+
+endmenu # Encoder
 
 menu "Joystick"
+    depends on CONTROLS_JOYSTICK
 
     config PIN_JS_HORZ
         int "Horz pin (VRx)"
@@ -88,6 +128,34 @@ menu "Joystick"
           Joystick normal (no action) change
 
 endmenu # Joystick
+
+menu "Buttons"
+    depends on CONTROLS_BUTTONS
+
+    config PIN_BUTTONS_UP
+        int "UP button pin"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_BUTTONS_UP_DEFAULT)
+
+    config PIN_BUTTONS_DOWN
+        int "DOWN button pin"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_BUTTONS_DOWN_DEFAULT)
+
+    config PIN_BUTTONS_OK
+        int "OK / SELECT button pin"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_BUTTONS_OK_DEFAULT)
+
+    config PIN_BUTTONS_BACK
+        int "BACK button pin (OPTIONAL)"
+        range -1 $(MAX_GPIO_NUMBER)
+        default $(PIN_BUTTONS_BACK_DEFAULT)
+        help
+          Set -1 for disable.
+          If -1, OK means Back when there is no Back button
+
+endmenu # Buttons
 
 endmenu # Controls
 

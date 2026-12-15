@@ -9,7 +9,11 @@
 
 #include <SmoothUI.h>
 
+#ifdef CONFIG_CONTROLS_JOYSTICK
+
 // Joystick class
 #include <devices/smooth_joystick.h>
+
+#endif // CONFIG_CONTROLS_JOYSTICK
 
 #endif // _SMOOTH_H

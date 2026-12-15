@@ -65,8 +65,14 @@ using ReticulumBridge::Preloader::PreloaderConsole;
 // Main UI class
 SmoothUI ui;
 
-// UI Joystick controls
+// UI controls
+#ifdef CONFIG_CONTROLS_ENCODER
+SmoothEncoder knob;
+#elifdef CONFIG_CONTROLS_JOYSTICK
 SmoothJoystick knob;
+#elifdef CONFIG_CONTROLS_BUTTONS
+SmoothButtons knob;
+#endif
 
 // LoRa module
 //EByte_E32 lora;
@@ -126,17 +132,25 @@ void setup() {
     pconsole.println(log_info("LoRa init completed."));
 
     // STEP 6: Init UI controls
-    //Serial.println(log_info("Running joystick"));
-    pconsole.println(log_info("Running joystick"));
+    //Serial.println(log_info("Running controls"));
+    pconsole.println(log_info("Running controls"));
+#ifdef CONFIG_CONTROLS_ENCODER
+    knob = SmoothEncoder(CONFIG_PIN_ENCODER_CLK, CONFIG_PIN_ENCODER_DT, CONFIG_PIN_ENCODER_SW);
+#elifdef CONFIG_CONTROLS_JOYSTICK
+    knob = SmoothJoystick();
+#elifdef CONFIG_CONTROLS_BUTTONS
+    knob = SmoothButtons(CONFIG_PIN_BUTTONS_UP, CONFIG_PIN_BUTTONS_DOWN, CONFIG_PIN_BUTTONS_OK, CONFIG_PIN_BUTTONS_BACK);
+#endif
     knob.begin();
 
     // STEP 7: Init UI
     //Serial.println(log_info("Running UI"));
     pconsole.println(log_info("Running UI"));
 
-    } // Deallocate PreloaderConsole with display
+    } // Deallocate PreloaderConsole
     
     // Run UI
+    ui = SmoothUI();
     ui.begin(&ReticulumBridge::mainMenu, &knob);
 
     Serial.println("UI init completed.");
