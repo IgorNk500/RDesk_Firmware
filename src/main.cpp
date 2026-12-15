@@ -83,12 +83,12 @@ void setup() {
 
     // STEP 3: Initialize wire and display
     Serial.println(log_info("Initializing the display"));
-    Wire.begin();
+    Wire.begin(CONFIG_PIN_DISPLAY_SDA, CONFIG_PIN_DISPLAY_SCL);
     
-    Wire.setClock(CONFIG_DISPLAY_SPEED); // Set wire speed
+    //Wire.setClock(CONFIG_DISPLAY_SPEED); // Set wire speed
     Serial.println(log_info("DISPLAY SPEED: " TO_STR(CONFIG_DISPLAY_SPEED)));
 
-    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS, true, false)) {
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
         Serial.println(log_critical("Cannot initialize the display!"));
         for (;;); // Loop forever
     }

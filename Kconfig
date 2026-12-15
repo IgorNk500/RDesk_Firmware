@@ -75,6 +75,20 @@ endmenu # Controls
 
 menu "Display"
 
+config DISPLAY_WIDTH
+    int "OLED display width"
+    range 1 256
+    default 128
+    help
+      OLED display width, in pixels
+
+config DISPLAY_HEIGHT
+    int "OLED display height"
+    range 1 256
+    default 64
+    help
+      OLED display height, in pixels
+
 config DISPLAY_03C
     bool "Use 03C I2C address"
     default n
@@ -89,12 +103,20 @@ config DISPLAY_UHIGH_SPEED
       If you use SSD1315 display chip
 
 config DISPLAY_SPEED
-    int "I2C bus speed"
+    int "I2C bus speed for display data"
     range 100000 800000
     default 800000 if DISPLAY_UHIGH_SPEED
     default 400000
     help
       I2C bus speed for display.
+      In Hz
+
+config DISPLAY_AFTER_SPEED
+    int "I2C buss speed for other data"
+    range 100000 800000
+    default 400000
+    help
+      I2C bus speed for other data from other devices.
       In Hz
 
 config DISPLAY_SPLASH
@@ -251,8 +273,18 @@ comment "On an arduino MEGA 2560: 20(SDA), 21(SCL/SCK)"
 comment "On an arduino LEONARDO:   2(SDA),  3(SCL/SCK)"
 comment "On an ESP32:             21(SDA), 22(SCL/SCK)"
 #      PIN_{SECTION}_{NAME}
+config PIN_DISPLAY_SDA
+    int "Display SDA pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default 21
+
+config PIN_DISPLAY_SCL
+    int "Display SCL pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default 22
+
 config PIN_DISPLAY_RESET
-    int "Display reset"
+    int "Display reset pin"
     range -1 $(MAX_GPIO_NUMBER)
     default -1
     help
