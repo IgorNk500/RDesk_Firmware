@@ -1,6 +1,10 @@
 # RDesk Firmware configuration
 mainmenu "RDesk Firmware configuration"
 
+source "Kconfig.pins" # Include default pins definition
+
+# Number of GPIO pins (0..MAX_GPIO_NUMBER)
+MAX_GPIO_NUMBER := 48
 
 #####################
 # Base configuration
@@ -46,6 +50,21 @@ comment "Button controls not realized yet"
 
 menu "Joystick"
 
+    config PIN_JS_HORZ
+        int "Horz pin (VRx)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_JS_HORZ_DEFAULT)
+
+    config PIN_JS_VERT
+        int "Vert pin (VRy)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_JS_VERT_DEFAULT)
+
+    config PIN_JS_SEL
+        int "Select pin (SW)"
+        range 2 $(MAX_GPIO_NUMBER)
+        default $(PIN_JS_SEL_DEFAULT)
+
     config JOYSTICK_READ_RESOLUTION
         int "Analog read resolution"
         range 1 256
@@ -74,6 +93,25 @@ endmenu # Controls
 
 
 menu "Display"
+
+config PIN_DISPLAY_SDA
+    int "Display SDA pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default 21
+
+config PIN_DISPLAY_SCL
+    int "Display SCL pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default 22
+
+config PIN_DISPLAY_RESET
+    int "Display reset pin"
+    range -1 $(MAX_GPIO_NUMBER)
+    default -1
+    help
+      Reset pin
+      or -1 if sharing Arduino reset pin.
+      Default: -1
 
 config DISPLAY_WIDTH
     int "OLED display width"
@@ -155,6 +193,74 @@ config CONSOLE_FORMATTED_BUFFER_SIZE
     default 128
 
 endmenu # In-Mode console (terminal)
+
+
+menu "LoRa"
+
+comment "Module: SX1262"
+
+config PIN_LORA_SCK
+    int "SCK pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_SCK_DEFAULT)
+
+config PIN_LORA_MISO
+    int "MISO pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_MISO_DEFAULT)
+
+config PIN_LORA_MOSI
+    int "MOSI pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_MOSI_DEFAULT)
+
+config PIN_LORA_NSS
+    int "NSS / CS pin"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_NSS_DEFAULT)
+
+config PIN_LORA_DIO1
+    int "Data IO 1 pin (DIO1)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_DIO1_DEFAULT)
+
+config PIN_LORA_RST
+    int "Reset pin (RST)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_RST_DEFAULT)
+
+config PIN_LORA_BUSY
+    int "Busy pin (BUSY)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_BUSY_DEFAULT)
+
+comment "----- AMPLIFIER -----"
+
+config LORA_FEM_ENABLED
+    bool "Enable amplifier (FEM)"
+    default f
+    help
+        Check if your module supports FEM
+
+config PIN_LORA_FEM_PWR
+    int "FEM Power pin (PWR)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_FEM_PWR_DEFAULT)
+    depends on LORA_FEM_ENABLED
+
+config PIN_LORA_FEM_EN
+    int "FEM Enable pin (EN or CSD)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_FEM_EN_DEFAULT)
+    depends on LORA_FEM_ENABLED
+
+config PIN_LORA_FEM_PA
+    int "FEM PA mode pin (PA)"
+    range 2 $(MAX_GPIO_NUMBER)
+    default $(PIN_LORA_FEM_PA_DEFAULT)
+    depends on LORA_FEM_ENABLED
+
+endmenu # LoRa radio module
 
 
 menu "Reticulum"
@@ -257,124 +363,3 @@ menu "Device passport"
 endmenu # Device passport
 
 endmenu # RNode communication
-
-
-#####################
-# Pins menu
-source "Kconfig.pins" # Include default pins definition
-menu "Pins"
-
-# Number of GPIO pins (0..MAX_GPIO_NUMBER)
-MAX_GPIO_NUMBER := 48
-
-comment "----- Display -----"
-comment "On an arduino UNO:       A4(SDA), A5(SCL/SCK)"
-comment "On an arduino MEGA 2560: 20(SDA), 21(SCL/SCK)"
-comment "On an arduino LEONARDO:   2(SDA),  3(SCL/SCK)"
-comment "On an ESP32:             21(SDA), 22(SCL/SCK)"
-#      PIN_{SECTION}_{NAME}
-config PIN_DISPLAY_SDA
-    int "Display SDA pin"
-    range 2 $(MAX_GPIO_NUMBER)
-    default 21
-
-config PIN_DISPLAY_SCL
-    int "Display SCL pin"
-    range 2 $(MAX_GPIO_NUMBER)
-    default 22
-
-config PIN_DISPLAY_RESET
-    int "Display reset pin"
-    range -1 $(MAX_GPIO_NUMBER)
-    default -1
-    help
-      Reset pin
-      or -1 if sharing Arduino reset pin.
-      Default: -1
-
-
-comment "----- Joystick -----"
-config PIN_JS_HORZ
-    int "Horz (VRx)"
-    range 2 $(MAX_GPIO_NUMBER)
-    default $(PIN_JS_HORZ_DEFAULT)
-
-config PIN_JS_VERT
-    int "Vert (VRy)"
-    range 2 $(MAX_GPIO_NUMBER)
-    default $(PIN_JS_VERT_DEFAULT)
-
-config PIN_JS_SEL
-    int "Select (SW)"
-    range 2 $(MAX_GPIO_NUMBER)
-    default $(PIN_JS_SEL_DEFAULT)
-
-
-comment "----- LoRa -----"
-menu "LoRa radio module"
-    comment "Module: SX1262"
-    config PIN_LORA_SCK
-        int "SCK"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_SCK_DEFAULT)
-
-    config PIN_LORA_MISO
-        int "MISO"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_MISO_DEFAULT)
-
-    config PIN_LORA_MOSI
-        int "MOSI"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_MOSI_DEFAULT)
-
-    config PIN_LORA_NSS
-        int "NSS / CS"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_NSS_DEFAULT)
-
-    config PIN_LORA_DIO1
-        int "Data IO 1 (DIO1)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_DIO1_DEFAULT)
-
-    config PIN_LORA_RST
-        int "Reset (RST)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_RST_DEFAULT)
-
-    config PIN_LORA_BUSY
-        int "Busy (BUSY)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_BUSY_DEFAULT)
-    
-    comment "----- AMPLIFIER -----"
-
-    config LORA_FEM_ENABLED
-        bool "Enable amplifier (FEM)"
-        default f
-        help
-          Check if your module supports FEM
-    
-    config PIN_LORA_FEM_PWR
-        int "FEM Power (PWR)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_FEM_PWR_DEFAULT)
-        depends on LORA_FEM_ENABLED
-    
-    config PIN_LORA_FEM_EN
-        int "FEM Enable (EN or CSD)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_FEM_EN_DEFAULT)
-        depends on LORA_FEM_ENABLED
-    
-    config PIN_LORA_FEM_PA
-        int "FEM PA mode (PA)"
-        range 2 $(MAX_GPIO_NUMBER)
-        default $(PIN_LORA_FEM_PA_DEFAULT)
-        depends on LORA_FEM_ENABLED
-
-
-endmenu # LoRa radio module
-
-endmenu # Pins
