@@ -2,6 +2,7 @@
 #ifndef _DISPLAY_H
 #define _DISPLAY_H
 #include <Wire.h>
+#include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
 #include <config.h>
@@ -50,5 +51,17 @@
 static Adafruit_SSD1306 display(CONFIG_DISPLAY_WIDTH, CONFIG_DISPLAY_HEIGHT, &Wire, OLED_RESET,
                                 CONFIG_DISPLAY_SPEED, CONFIG_DISPLAY_AFTER_SPEED
                                );
+
+namespace DisplayFunctions {
+
+    void push(Adafruit_GFX*, const uint16_t*, int16_t, int16_t, int16_t) {
+        display.display();
+    }
+
+    inline uint8_t* get_buffer() {
+        return display.getBuffer();
+    }
+
+} // namespace DisplayFunctions
 
 #endif // _DISPLAY_H

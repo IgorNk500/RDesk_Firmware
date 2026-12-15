@@ -5,7 +5,9 @@
 #define _SMOOTH_H
 
 // SmoothUI configuration
-#define SMOOTHUI_SSD1306_128X64
+//#define SMOOTHUI_SSD1306_128X64
+#define SMOOTHUI_CUSTOM_DISPLAY
+#define SMOOTHUI_MONO 1
 
 #include <SmoothUI.h>
 

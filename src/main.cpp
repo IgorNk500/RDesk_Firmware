@@ -150,7 +150,7 @@ void setup() {
     } // Deallocate PreloaderConsole
     
     // Run UI
-    ui = SmoothUI();
+    ui = SmoothUI(&display, true, DisplayFunctions::get_buffer(), DisplayFunctions::push);
     ui.begin(&ReticulumBridge::mainMenu, &knob);
 
     Serial.println("UI init completed.");
