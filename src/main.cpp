@@ -18,6 +18,7 @@
  * See LICENSE, NOTICE and COPYRIGHT.md files
  */
 #include <Arduino.h>
+#include <optional>
 
 #pragma region Includes
 // Auto-generated from Makefile config
@@ -63,15 +64,15 @@
 using ReticulumBridge::Preloader::PreloaderConsole;
 
 // Main UI class
-SmoothUI ui;
+std::optional<SmoothUI> ui;
 
 // UI controls
 #ifdef CONFIG_CONTROLS_ENCODER
-SmoothEncoder knob;
+std::optional<SmoothEncoder> knob;
 #elifdef CONFIG_CONTROLS_JOYSTICK
-SmoothJoystick knob;
+std::optional<SmoothJoystick> knob;
 #elifdef CONFIG_CONTROLS_BUTTONS
-SmoothButtons knob;
+std::optional<SmoothButtons> knob;
 #endif
 
 // LoRa module
@@ -135,13 +136,13 @@ void setup() {
     //Serial.println(log_info("Running controls"));
     pconsole.println(log_info("Running controls"));
 #ifdef CONFIG_CONTROLS_ENCODER
-    knob = SmoothEncoder(CONFIG_PIN_ENCODER_CLK, CONFIG_PIN_ENCODER_DT, CONFIG_PIN_ENCODER_SW);
+    knob.emplace(CONFIG_PIN_ENCODER_CLK, CONFIG_PIN_ENCODER_DT, CONFIG_PIN_ENCODER_SW);
 #elifdef CONFIG_CONTROLS_JOYSTICK
-    knob = SmoothJoystick();
+    knob.emplace();
 #elifdef CONFIG_CONTROLS_BUTTONS
-    knob = SmoothButtons(CONFIG_PIN_BUTTONS_UP, CONFIG_PIN_BUTTONS_DOWN, CONFIG_PIN_BUTTONS_OK, CONFIG_PIN_BUTTONS_BACK);
+    knob.emplace(CONFIG_PIN_BUTTONS_UP, CONFIG_PIN_BUTTONS_DOWN, CONFIG_PIN_BUTTONS_OK, CONFIG_PIN_BUTTONS_BACK);
 #endif
-    knob.begin();
+    knob->begin();
 
     // STEP 7: Init UI
     //Serial.println(log_info("Running UI"));
@@ -150,8 +151,8 @@ void setup() {
     } // Deallocate PreloaderConsole
     
     // Run UI
-    ui = SmoothUI(&display, true, DisplayFunctions::get_buffer(), DisplayFunctions::push);
-    ui.begin(&ReticulumBridge::mainMenu, &knob);
+    ui.emplace(&display, true, DisplayFunctions::get_buffer(), DisplayFunctions::push);
+    ui->begin(&ReticulumBridge::mainMenu, &*knob);
 
     Serial.println("UI init completed.");
     Serial.println("Bootstrap completed.");
@@ -162,5 +163,5 @@ void setup() {
 // Program loop
 void loop() {
     // Update UI
-    ui.update();
+    ui->update();
 }
