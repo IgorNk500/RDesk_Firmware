@@ -8,6 +8,7 @@
 #include <copyright.h>
 #include <version_overwrite.h>
 #include <ui_specials.h>
+#include <devices/vext.h>
 
 #include <esp_sleep.h>
 
@@ -52,6 +53,7 @@ namespace ReticulumBridge {
         if (yes) {
             ui.alert(MENU_MAIN_SHUTDOWN_ALERT, MENU_MAIN_SHUTDOWN_ALERT);
             delay(2000);
+            vext_disable();
             esp_deep_sleep_start();
         }
     }

@@ -34,6 +34,9 @@
 // Display driver. Based on Adafruit SSD1306
 #include <devices/display.h>
 
+// VEXT controller for Heltec WiFi LoRa 32 V4 and V3 boards
+#include <devices/vext.h>
+
 // Joystick driver and display define
 #include <smooth.h>
 
@@ -83,6 +86,10 @@ void setup() {
 
     // STEP 3: Initialize wire and display
     Serial.println(log_info("Initializing the display"));
+
+    vext_begin();
+    vext_enable();
+
     Wire.begin(CONFIG_PIN_DISPLAY_SDA, CONFIG_PIN_DISPLAY_SCL);
     
     //Wire.setClock(CONFIG_DISPLAY_SPEED); // Set wire speed
