@@ -1,7 +1,11 @@
 // vext.h
 // VEXT line controller for Heltec WiFi LoRa 32 V4 and V3
-#if !defined(_VEXT_H) && (defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3))
+#ifndef _VEXT_H
 #define _VEXT_H
+
+
+#if defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
+
 #include <Arduino.h>
 #define VEXT_PIN 36
 
@@ -22,8 +26,7 @@ inline void vext_disable() {
     delay(50); // Stab
 }
 
-#elif !defined(_VEXT_H)
-#define _VEXT_H
+#else // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
 // Props
 
 // Prepare VEXT pin
@@ -34,5 +37,8 @@ inline void vext_enable() {}
 
 // Disable VEXT line
 inline void vext_disable() {}
+
+#endif // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
+
 
 #endif // _VEXT_H
