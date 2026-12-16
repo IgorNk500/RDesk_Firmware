@@ -25,7 +25,7 @@
 // Auto-generated from Makefile config
 #include <config.h>
 
-// VERSION define configured in Makefile. But we need use version_overwrite.h just in case
+// VERSION define configured in platformio.ini. But we need use version_overwrite.h just in case
 #include <version_overwrite.h>
 
 // ui_specials.h for versionise() and logging macroses
