@@ -11,7 +11,7 @@
  *     + Github Releases:   https://github.com/IgorNk500/RDesk_Firmware/releases
  * 
  * 
- * Reticulum Bridge is licensed under the Apache License 2.0
+ * RDesk (Reticulum Bridge) is licensed under the Apache License 2.0
  * 
  * Copyright 2026 IgorNk500
  * 
