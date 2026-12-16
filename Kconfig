@@ -267,6 +267,120 @@ menu "LoRa"
 
 comment "Module: SX1262"
 
+config LORA_POWER
+    int "Radio module power"
+    range 1 14 if LORA_FEM_ENABLED
+    range 1 28
+    default 10 if LORA_FEM_ENABLED
+    default 15
+    help
+      Output radio power in dBm.
+      Recommended 10 if FEM enabled and 15 if FEM Disabled.
+      Dont use >14 if FEM (amplifier) enabled!
+
+comment "----- DEFAULTS -----"
+# Module initialization values
+
+config LORA_FREQUENCY
+    int "Default frequency"
+    range 150 960
+    default 434
+    help
+      Frequency in Mhz.
+      Recommended for Europe / Russia: 868 MHz;
+      Recommended for other: 433/434 MHz
+
+choice
+    prompt "Default BandWidth"
+    default LORA_BW_125
+    help
+      BandWidth in kHz
+      Default: 125 kHz
+
+    config LORA_BW_781
+        bool "7.81 kHz"
+
+    config LORA_BW_1042
+        bool "10.42 kHz"
+
+    config LORA_BW_1563
+        bool "15.63 kHz"
+    
+    config LORA_BW_2083
+        bool "20.83 kHz"
+
+    config LORA_BW_3125
+        bool "31.25 kHz"
+
+    config LORA_BW_4167
+        bool "41.67 kHz"
+
+    config LORA_BW_625
+        bool "62.5 kHz"
+
+    config LORA_BW_125
+        bool "125 kHz"
+
+    config LORA_BW_250
+        bool "250 kHz"
+
+    config LORA_BW_500
+        bool "500 kHz"
+
+endchoice # Default bandwidth
+
+config LORA_SF
+    int "Default Spreading Factor"
+    range 5 12
+    default 9
+
+config LORA_CR
+    int "Default Coding Rate: 4/..."
+    range 5 8
+    default 7
+    help
+      Coding Rate in 4/NUMBER format
+
+config LORA_PL
+    int "Default Preamble Length"
+    range 1 65535
+    default 8
+
+choice
+    prompt "Default TCXO Voltage"
+    default LORA_VOLTAGE_16V
+    help
+      In V (volts)
+      Default: 1.6 V
+
+    config LORA_VOLTAGE_16V
+        bool "1.6 V"
+
+    config LORA_VOLTAGE_17V
+        bool "1.7 V"
+
+    config LORA_VOLTAGE_18V
+        bool "1.8 V"
+
+    config LORA_VOLTAGE_22V
+        bool "2.2 V"
+
+    config LORA_VOLTAGE_24V
+        bool "2.4 V"
+
+    config LORA_VOLTAGE_27V
+        bool "2.7 V"
+
+    config LORA_VOLTAGE_3V
+        bool "3.0 V"
+
+    config LORA_VOLTAGE_33V
+        bool "3.3 V"
+
+endchoice # Default TCXO Voltage
+
+comment "----- PINS -----"
+
 config PIN_LORA_SCK
     int "SCK pin"
     range 2 $(MAX_GPIO_NUMBER)
