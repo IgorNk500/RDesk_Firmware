@@ -22,7 +22,7 @@ namespace RDesk_Radio {
     EXTERN Module module;      // Low-level hardware class
     EXTERN SX1262 radio;       // SX1262 Driver
 
-    /*! 
+    /*!
      *  @brief Startup FEM, SPI and SX1262
      *   @returns SX1252 driver exit code; RADIOLIB_ERR_NONE or (0) - success
      */
