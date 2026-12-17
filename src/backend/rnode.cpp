@@ -13,6 +13,9 @@
 #include <rnode/nus.h>
 #include <rnode/commands.h>
 
+#include "radio.hpp"
+using RDesk_Radio::radio;
+
 namespace RNode {
 
 
@@ -63,8 +66,8 @@ static void kiss_sendFrame(RNodeCommand command, const uint8_t* payload, size_t 
     bleCharacteristic->setValue(frame, idx);
     bleCharacteristic->notify(); // Send
 
-    #ifdef VERBOSE // See config.h
-    console->printf("TX KISS: cmd=0x%02X, len=%d\n", command, (int)idx);
+    #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+    console->printf("DEBUG: TX KISS: cmd=0x%02X, len=%d\n", command, (int)idx);
     #endif
 }
 
@@ -76,8 +79,8 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
     uint8_t* payload = data + 1;
     size_t payloadLen = len - 1;
 
-    #ifdef VERBOSE // See config.h
-    console->printf("RX KISS: cmd=0x%02X, payload_len=%d\n", command, (int)payloadLen);
+    #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See config.h
+    console->printf("DEBUG: RX KISS: cmd=0x%02X, payload_len=%d\n", command, (int)payloadLen);
     #endif
 
     // Command handler
@@ -86,15 +89,15 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             if (payloadLen >= 1 && payload[0] == RNODECMD_DETECT_REQ) {
                 uint8_t resp = RNODECMD_DETECT_RESP;
                 kiss_sendFrame(RNODECMD_DETECT, &resp, 1); // Answer
-                console->println("DETECT command processed");
+                console->println("INFO: DETECT command processed");
             }
             break;
         }
         case RNODECMD_RADIO_STATE: {
             if (payloadLen >= 1) {
                 radioEnabled = (bool)(payload[0]);
-                console->printf("RADIO now %s\n",
-                              radioEnabled ? "ENABLED" : "DISABLED");
+                console->printf("INFO: RADIO now %s\n",
+                                 radioEnabled ? "ENABLED" : "DISABLED");
                 
                 uint8_t state;
                 if (radioEnabled) {
@@ -139,7 +142,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
         case RNODECMD_READY: {
             kiss_sendFrame(RNODECMD_READY, payload, payloadLen);
 
-            #ifdef VERBOSE // See config.h
+            #ifdef VERBOSE // See Kconfig
             console->println("READY command processed. ECHO sent");
             #endif
 
@@ -156,7 +159,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             uint8_t board = CONFIG_BOARD;
             kiss_sendFrame(RNODECMD_BOARD, &board, 1);
 
-            console->println("BOARD command processed");
+            console->println("INFO: BOARD command processed");
 
             break;
         }
@@ -165,7 +168,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             uint8_t platform = CONFIG_PLATFORM;
             kiss_sendFrame(RNODECMD_PLATFORM, &platform, 1);
 
-            console->println("PLATFORM command processed");
+            console->println("INFO: PLATFORM command processed");
 
             break;
         }
@@ -174,7 +177,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             uint8_t mcu = CONFIG_DEVICE_MCU;
             kiss_sendFrame(RNODECMD_MCU, &mcu, 1);
 
-            console->println("MCU command processed");
+            console->println("INFO: MCU command processed");
 
             break;
         }
@@ -183,13 +186,13 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             uint8_t fw_version[2] = {CONFIG_RNODE_VERSION_MAJOR, CONFIG_RNODE_VERSION_MINOR};
             kiss_sendFrame(RNODECMD_FW_VERSION, fw_version, 2);
 
-            console->println("FW_VERSION command processed");
+            console->println("INFO: FW_VERSION command processed");
 
             break;
         }
 
         default: {
-            Serial.printf("Wrong command: 0x%02X\n", command);
+            console->printf("ERROR: Wrong command: 0x%02X\n", command);
             break;
         }
     }
@@ -205,7 +208,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
 class RNodeCallbacks : public NimBLEServerCallbacks {
     void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
         deviceConnected = true;
-        console->println("Client connected");
+        console->println("INFO: Client connected");
 
         // Init params for new device
         kiss_bufferIndex = 0;
@@ -215,7 +218,7 @@ class RNodeCallbacks : public NimBLEServerCallbacks {
 
     void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
         deviceConnected = false;
-        console->println("Client disconnected");
+        console->println("INFO: Client disconnected");
 
         // Restart advertising
         NimBLEDevice::startAdvertising();
@@ -283,11 +286,18 @@ void set_console(ReticulumBridge::BaseConsole *new_console) { console = new_cons
 
 /*!
  *  @brief Configure and run backend 
- *   @return Status: `true` - completed; `false` - set console via set_console() 
+ *   @return Status: `true` - completed; `false` - LoRa startup error excepted or set console via set_console() 
  */
 bool begin() {
     if (console == nullptr) return false;
     
+    // Begin radio if not started
+    console->println("INFO: Starting LoRa");
+    if (RDesk_Radio::begin() != RDesk_Radio::success) {
+        console->println("CRITICAL: Cannot start LoRa!");
+        return false;
+    }
+
     console->println("INFO: Starting bluetooth");
     NimBLEDevice::init(CONFIG_RNODE_BLE_NAME); // Must start with "RNode"
 
@@ -322,7 +332,7 @@ bool begin() {
     console->println("INFO: Starting advertising");
     bleAdvertising->start();
 
-    console->println("INFO: Bluetooth bootstrap completed");
+    console->println("INFO: RNode mode bootstrap completed");
     console->println("Waiting for connection...");
 
     return true;
@@ -349,7 +359,7 @@ bool end() {
     // Deinit and dealloc callbacks, servers, objects and etc.
     // NimBLEDevice::deinit(true) automatically disconnects devices
     if (!NimBLEDevice::deinit(true)) {
-        console->println("ERR: Cannot shutdown fully");
+        console->println("ERROR: Cannot shutdown fully");
         console->println('TIP: Try reboot device (only via "Reboot" in main screen!!!)');
     }
 
@@ -365,6 +375,9 @@ bool end() {
     kiss_bufferIndex = 0;
     kiss_inFrame = false;
     kiss_escapeNext = false;
+
+    // Shutdown, BUT NOT DEINIT radio
+    RDesk_Radio::sleep();
 
     // Remove pointer to console
     console = nullptr;
