@@ -41,15 +41,16 @@ all: build
 make: build
 
 # Prepare required files
-ifeq ($(wildcard $(GENCONFIG_HEADER)),)
-_prepare := genconfig
-endif
+#ifeq ($(wildcard $(GENCONFIG_HEADER)),)
+#_prepare := genconfig
+#endif
 
 ifeq ($(wildcard $(LOCALES_TARGET)),)
-_prepare += setlocale
+#_prepare += setlocale
+_prepare_setlocale := setlocale
 endif
 
-prepare: $(_prepare)
+prepare: genconfig $(_prepare_setlocale)
 
 
 # Build all environments
