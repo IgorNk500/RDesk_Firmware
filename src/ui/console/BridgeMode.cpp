@@ -21,8 +21,8 @@ namespace ReticulumBridge {
 
     }
 
-    void BridgeMode::onOpen(SmoothUI&)  { this->begin(); }
-    void BridgeMode::onClose(SmoothUI&) { this->stop();  }
+    void BridgeMode::onOpen()  { this->begin(); }
+    void BridgeMode::onClose() { this->stop();  }
 
     BridgeMode bridgeMode = {};
     

@@ -6,6 +6,14 @@
 
 #include <stdarg.h>
 
+#include <FreeRTOS.h>
+
+// Async task for enter()
+static void onOpenTask(void *pvParameters) {
+    ReticulumBridge::BaseConsole *pThis = (ReticulumBridge::BaseConsole *)pvParameters;
+    pThis->onOpen();
+}
+
 // Reticulum Bridge namespace
 namespace ReticulumBridge {
 
@@ -159,7 +167,7 @@ namespace ReticulumBridge {
         for (uint8_t i = 0; i < linesToDraw; i++) {
             uint8_t idx = (startIdx + i) % MAX_LINES;
             gfx.setCursor(2 + ox, 13 + i * 8);
-            gfx.print(_lines[idx]);
+            gfx.print((char)_lines[idx]);
         }
 
         if (_count > VISIBLE_LINES) {
@@ -203,7 +211,7 @@ namespace ReticulumBridge {
             this->clear();
 
             // Close the page
-            this->onClose(ui);
+            this->onClose();
             ui.back();
 
             return;
@@ -213,6 +221,19 @@ namespace ReticulumBridge {
         //return false;
     }
 
-    void BaseConsole::onOpen(SmoothUI&) {}
-    void BaseConsole::onClose(SmoothUI&) {}
+    void BaseConsole::onOpen() {}
+    void BaseConsole::onClose() {}
+
+    // Run onOpen() in thread
+    void BaseConsole::enter(SmoothUI&) {
+        xTaskCreatePinnedToCore(
+            onOpenTask, // Task function
+            "",         // Debug name. For what now?
+            4096,       // Stack size in BYTES
+            this,       // Parameters
+            1,          // Priority
+            NULL,       // Handle
+            1           // Run on second code
+        );
+    }
 }

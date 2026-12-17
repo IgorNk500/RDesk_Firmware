@@ -8,7 +8,7 @@
 #include <ui_specials.h>
 
 #include "backend/rnode.hpp"
-using namespace RNode;
+//using namespace RNode;
 
 // Reticulum Bridge namespace
 namespace ReticulumBridge {
@@ -16,26 +16,28 @@ namespace ReticulumBridge {
     RNodeMode::RNodeMode(const char* n_title) : BaseConsole(n_title), status(false) {}
 
     bool RNodeMode::begin() {
+        if (status) return false;
+         
         this->println("========");
         this->println(log_info("Starting RNode..."));
         this->print('\n');
 
         // Prepare logger
         this->println(log_info("Preparing logger..."));
-        set_console(this);
+        RNode::set_console(this);
 
         this->println(log_info("Preparing complete; Running entry"));
         status = true;
-        return begin();
+        return RNode::begin();
     }
 
     bool RNodeMode::stop() {
         if (!status) return false;
-        return end();
+        return RNode::end();
     }
 
-    void RNodeMode::onOpen(SmoothUI&)  { this->begin(); }
-    void RNodeMode::onClose(SmoothUI&) { this->stop();  }
+    void RNodeMode::onOpen()  { this->begin(); }
+    void RNodeMode::onClose() { this->stop();  }
 
 
     RNodeMode rnodeMode = {};

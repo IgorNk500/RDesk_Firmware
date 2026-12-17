@@ -26,8 +26,8 @@ namespace ReticulumBridge {
         bool begin();
         bool stop();
 
-        void onOpen(SmoothUI&) override;
-        void onClose(SmoothUI&) override;
+        void onOpen() override;
+        void onClose() override;
     };
 
     EXTERN BridgeMode bridgeMode;
