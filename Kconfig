@@ -489,6 +489,24 @@ config RNODE_BLE_NAME
       Must start with "RNode".
       Default: RNode RDesk
 
+comment "----- STACK -----"
+
+config RNODE_CMD_STACK_SIZE
+    int "Max command stack size"
+    range 1 256
+    default 8
+    help
+      Max stack (queue) size
+      Default: 8
+
+config RNODE_DATA_MAX_LEN
+    int "Max data length in stack"
+    range 1 4096
+    default 512
+    help
+      Max data length in stack (queue)
+      Default: 512
+
 menu "Device passport"
 
     comment "Device identifiers for RNode only"
