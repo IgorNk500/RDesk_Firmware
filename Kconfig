@@ -492,9 +492,9 @@ config RNODE_BLE_NAME
 menu "Device passport"
 
     comment "Device identifiers for RNode only"
-    comment "See hex-codes in"
-    comment "              https://github.com/markqvist/RNode_Firmware/blob/master/Boards.h"
-    comment "              and"
+    comment "See hex-codes in                                                                        "
+    comment "              https://github.com/markqvist/RNode_Firmware/blob/master/Boards.h          "
+    comment "              and                                                                       "
     comment "              https://github.com/liberatedsystems/RNode_Firmware_CE/blob/master/Boards.h"
 
     config BOARD
