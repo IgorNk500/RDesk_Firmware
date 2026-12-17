@@ -350,7 +350,8 @@ choice
     prompt "Default TCXO Voltage"
     default LORA_VOLTAGE_16V
     help
-      In V (volts)
+      In V (volts).
+      Make sure you power the module with a higher (>200 mV) voltage!
       Default: 1.6 V
 
     config LORA_VOLTAGE_16V
