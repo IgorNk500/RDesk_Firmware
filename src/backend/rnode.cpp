@@ -229,6 +229,36 @@ void queue_process() {
                 break;
             }
 
+            case RNODECMD_IMPLICIT: {
+                if (cmd.payload_len >= 1) {
+                    size_t len = cmd.payload[0];
+                    if (len > 0) {
+                        // Implicit mode
+                        short state = radio.implicitHeader(len);
+
+                        if (state = RDesk_Radio::success) {
+                            console->printf("INFO: Implicit mode enabled. Packet length: %d bytes\n", len);
+                        } else {
+                            console->printf("ERROR: while enabling implicit mode: %i\n", state);
+                            const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                            kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                        }
+                    } else {
+                        // Explicit mode
+                        short state = radio.explicitHeader();
+
+                        if (state = RDesk_Radio::success) {
+                            console->println("INFO: Implicit mode disabled");
+                        } else {
+                            console->printf("ERROR: while disabling implicit mode: %i\n", state);
+                            const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                            kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                        }
+                    }
+                }
+                break;
+            }
+
             case RNODECMD_DATA: {
                 if (!stats.radioEnabled) {
                     console->println("WARN: Cannot send data while radio disabled");
