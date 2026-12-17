@@ -7,14 +7,20 @@
 
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include <FreeRTOS.h>
 
 #include <config.h>
 #include <rnode/kiss.h>
 #include <rnode/nus.h>
 #include <rnode/commands.h>
+#include <rnode/queue.h>
+#include <rnode/stats.h>
 
 #include "radio.hpp"
 using RDesk_Radio::radio;
+
+#define RADIO_TASK_DELAY 5 // ms
+#define RADIO_TASK_STACK_SIZE 4096
 
 namespace RNode {
 
@@ -24,18 +30,300 @@ namespace RNode {
 static NimBLEServer* bleServer                 = nullptr;
 static NimBLECharacteristic* bleCharacteristic = nullptr;
 
-static bool deviceConnected = false;
-static bool radioEnabled    = false;
+volatile static bool deviceConnected = false;
+//static bool radioEnabled    = false;
 
 static ReticulumBridge::BaseConsole *console = nullptr; // Pointer to parent process console
 
+// QUEUE //
+static RNode::Command queue[CONFIG_RNODE_CMD_STACK_SIZE];
+static portMUX_TYPE queue_mux = portMUX_INITIALIZER_UNLOCKED; // Critical queue blocker
+volatile static size_t queue_head = 0;                        // Write position
+volatile static size_t queue_tail = 0;                        // Read position
+
+// STATS //
+static RNode::Stats stats;
+
 #pragma endregion // Globals
+
+/*
+#pragma region Function definitions
+
+static void kiss_sendFrame(RNodeCommand command, const uint8_t* payload, size_t payload_len);
+
+#pragma endregion
+*/
+
+
+#pragma region Radio read interrupt
+
+volatile static bool dataReady = false;
+volatile static bool radio_receive_enable = true;
+
+void IRAM_ATTR radio_receive() {
+    if (!radio_receive_enable) return;
+    dataReady = true;
+}
+
+#pragma endregion
+
+
+#pragma region Queue
+
+/// @brief   Write command to queue
+/// @returns Status: `true` - completed; `false` - queue full
+bool command_enqueue(RNodeCommand command, const uint8_t* payload, size_t len) {
+    portENTER_CRITICAL(&queue_mux);
+
+    size_t next = (queue_head + 1) % CONFIG_RNODE_CMD_QUEUE_SIZE;
+    if (next == queue_tail) {
+        console->printf("ERROR: Queue overflow; Cannot execute 0x%02X command\n", command);
+        portEXIT_CRITICAL(&queue_mux);
+        return false;
+    }
+    queue[queue_head].command = command;
+    size_t copyLen = (len > CONFIG_RNODE_DATA_MAX_LEN) ? CONFIG_RNODE_DATA_MAX_LEN : len;
+    memcpy(queue[queue_head].payload, payload, copyLen);
+    queue[queue_head].payloadLen = copyLen;
+    queue_head = next;
+
+    portEXIT_CRITICAL(&queue_mux);
+    return true;
+}
+
+/// @brief   Remove command from queue
+/// @returns Status: `true` - completed; `false` - queue full
+bool command_dequeue(RNode::Command* out) {
+    if (queue_tail == queue_head) return false;
+
+    portENTER_CRITICAL(&queue_mux);
+
+    *out = queue[queue_tail];
+    queue_tail = (queue_tail + 1) % CONFIG_RNODE_CMD_QUEUE_SIZE;
+
+    portEXIT_CRITICAL(&queue_mux);
+    return true;
+}
+
+#pragma endregion
+
+
+#pragma region Queue processing
+
+void queue_process() {
+    RNode::Command cmd;
+
+    // Queue process loop
+    while (command_dequeue(&cmd)) {
+        switch (cmd.command) {
+            // Set radio state
+            case RNODECMD_RADIO_STATE: {
+                if (cmd.payload_len >= 1) {
+                    bool radioEnabled_old = stats.radioEnabled;
+                    stats.radioEnabled = (cmd.payload[0] != 0);
+                    
+                    if (stats.radioEnabled != radioEnabled_old) {
+                        if (stats.radioEnabled) {
+                            radio.startReceive();
+                        } else {
+                            radio.standby(); // not RNode_Radio:standby()
+                        }
+                    }
+
+                    uint8_t state = stats.radioEnabled ? 1 : 0;
+                    kiss_sendFrame(RNODECMD_RADIO_STATE, &state, 1);
+                }
+                break;
+            }
+
+            // Set frequency
+            case RNODECMD_FREQUENCY: {
+                if (cmd.payload_len >= 4) {
+                    uint32_t hz = ((uint32_t)cmd.payload[0] << 24) |
+                                  ((uint32_t)cmd.payload[1] << 16) |
+                                  ((uint32_t)cmd.payload[2] << 8)  |
+                                   (uint32_t)cmd.payload[3];
+                    short status = radio.setFrequency(hz / 1000000); // Hz -> MHz
+                    if (status == RADIOLIB_ERR_INVALID_FREQUENCY || status == RADIOLIB_ERR_INVALID_FREQUENCY_DEVIATION) {
+                        console->printf("ERROR: Invalid frequency: %i Hz\n", hz);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    } else if (status != RDesk_Radio::success) {
+                        console->printf("ERROR: Unknown RadioLib error in TX: %i\n", status);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    }
+                }
+                break;
+            }
+
+            // Set BandWidth
+            case RNODECMD_BANDWIDTH: {
+                if (cmd.payload_len >= 4) {
+                    uint32_t hz = ((uint32_t)cmd.payload[0] << 24) |
+                                  ((uint32_t)cmd.payload[1] << 16) |
+                                  ((uint32_t)cmd.payload[2] << 8)  |
+                                   (uint32_t)cmd.payload[3];
+                    short status = radio.setBandwidth(hz / 1000); // Hz -> kHz
+                    if (status == RADIOLIB_ERR_INVALID_BANDWIDTH) {
+                        console->printf("ERROR: Invalid bandwidth: %i Hz\n", hz);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    } else if (status != RDesk_Radio::success) {
+                        console->printf("ERROR: Unknown RadioLib error in TX: %i\n", status);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    }
+                }
+                break;
+            }
+
+            // Set Spreading Factor
+            case RNODECMD_SF: {
+                if (cmd.payload_len >= 1) {
+                    short status = radio.setSpreadingFactor(cmd.payload[0]);
+                    if (status == RADIOLIB_ERR_INVALID_SPREADING_FACTOR) {
+                        console->printf("ERROR: Invalid spreading factor: %i\n", cmd.payload[0]);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    } else if (status != RDesk_Radio::success) {
+                        console->printf("ERROR: Unknown RadioLib error in TX: %i\n", status);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    }
+                }
+                break;
+            }
+
+            // Set Coding Rate
+            case RNODECMD_CR: {
+                if (cmd.payload_len >= 1) {
+                    short status = radio.setCodingRate(cmd.payload[0]);
+                    if (status == RADIOLIB_ERR_INVALID_CODING_RATE) {
+                        console->printf("ERROR: Invalid coding rate: %i\n", cmd.payload[0]);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    } else if (status != RDesk_Radio::success) {
+                        console->printf("ERROR: Unknown RadioLib error in TX: %i\n", status);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    }
+                }
+                break;
+            }
+
+            // Set Output power
+            case RNODECMD_TXPOWER: {
+                if (cmd.payload_len >= 1) {
+                    short status = radio.setOutputPower((int8_t)cmd.payload[0]);
+                    if (status == RADIOLIB_ERR_INVALID_OUTPUT_POWER) {
+                        console->printf("ERROR: Invalid output power: %i\n", (int8_t)cmd.payload[0]);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    } else if (status != RDesk_Radio::success) {
+                        console->printf("ERROR: Unknown RadioLib error in TX: %i\n", status);
+                        const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                    }
+                }
+                break;
+            }
+
+            case RNODECMD_DATA: {
+                if (!stats.radioEnabled) {
+                    console->println("WARN: Cannot send data while radio disabled");
+                    break;
+                }
+
+                radio_receive_enable = false; // disable radio_receive
+                short status = radio.startTransmit(cmd.payload, cmd.payload_len);
+
+                if (status == RDesk_Radio::success) {
+                    radio_receive_enable = true; // enable radio_receive
+
+                    stats.txCount++;
+
+                    // Flow control
+                    kiss_sendFrame(RNODECMD_READY, nullptr, 0);
+                } else {
+                    radio_receive_enable = true; // enable radio_receive
+
+                    #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+                    console->println("ERROR: Cannot TX");
+                    #endif
+                    const uint8_t err = RNODECMD_ERROR_TXFAILED;
+                    kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+                }
+
+                break;
+            }
+        }
+    }
+}
+
+void radio_poll() {
+    if (!dataReady || !stats.radioEnabled || deviceConnected) return;
+    dataReady = false;
+
+    uint8_t buf[CONFIG_RNODE_DATA_MAX_LEN];
+    size_t len = radio.getPacketLength();
+
+    short status = radio.readData(buf, len);
+    if (status == RADIOLIB_ERR_NONE) {
+        float rssi = radio.getRSSI(); // dBm
+        float snr  = radio.getSNR();  // dB
+
+        // Update stats
+        stats.rxCount++;
+        stats.lastRssi = rssi;
+        stats.lastSnr  = snr;
+
+        int8_t rssiRaw = (int8_t)rssi;
+        kiss_sendFrame(RNODECMD_STAT_RSSI, (uint8_t*)&rssiRaw, 1);
+
+        int8_t snrRaw = (int8_t)(snr * 4.0f);
+        kiss_sendFrame(RNODECMD_STAT_SNR, (uint8_t*)&snrRaw, 1);
+
+
+        // Send data
+        kiss_sendFrame(RNODECMD_DATA, buf, len);
+    } else if (status == RADIOLIB_ERR_RX_TIMEOUT) {
+        #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+        console->println("ERROR: RX packet timeout");
+        #endif
+        const uint8_t err = RNODECMD_ERROR_MODEM_TIMEOUT;
+        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+    } else {
+        console->printf("ERROR: Unknown RadioLib error in RX: %i\n", status);
+    }
+
+    // Restart reciveing
+    radio.startReceive();
+}
+
+#pragma endregion
+
+
+#pragma region Queue thread
+
+volatile static bool queueThreadRunning = true;
+
+void radio_task(void *pvParameters) {
+    while (queueThreadRunning) {
+        queue_process();
+        radio_poll();
+        vTaskDelay(pdMS_TO_TICKS(RADIO_TASK_DELAY));
+    }
+    vTaskDelete(NULL);
+}
+
+#pragma endregion
 
 
 #pragma region KISS parser
 
 // Variables
-static uint8_t kiss_buffer[KISS_BUFFER_SIZE];
+static uint8_t kiss_buffer[CONFIG_KISS_BUFFER_SIZE];
 static size_t  kiss_bufferIndex = 0;
 static bool    kiss_inFrame = false;
 static bool    kiss_escapeNext = false;
@@ -79,7 +367,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
     uint8_t* payload = data + 1;
     size_t payloadLen = len - 1;
 
-    #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See config.h
+    #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
     console->printf("DEBUG: RX KISS: cmd=0x%02X, payload_len=%d\n", command, (int)payloadLen);
     #endif
 
@@ -93,6 +381,8 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             }
             break;
         }
+
+/*
         case RNODECMD_RADIO_STATE: {
             if (payloadLen >= 1) {
                 radioEnabled = (bool)(payload[0]);
@@ -108,36 +398,7 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             }
             break;
         }
-
-        case RNODECMD_FREQUENCY: {
-
-            break;
-        }
-
-        case RNODECMD_BANDWIDTH: {
-
-            break;
-        }
-
-        case RNODECMD_TXPOWER: {
-
-            break;
-        }
-
-        case RNODECMD_SF: {
-
-            break;
-        }
-
-        case RNODECMD_CR: {
-
-            break;
-        }
-
-        case RNODECMD_RADIO_LOCK: {
-
-            break;
-        }
+*/
 
         case RNODECMD_READY: {
             kiss_sendFrame(RNODECMD_READY, payload, payloadLen);
@@ -146,11 +407,6 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             console->println("READY command processed. ECHO sent");
             #endif
 
-            break;
-        }
-
-        case RNODECMD_DATA: {
-            
             break;
         }
 
@@ -187,6 +443,83 @@ static void kiss_processFrame(uint8_t* data, size_t len) {
             kiss_sendFrame(RNODECMD_FW_VERSION, fw_version, 2);
 
             console->println("INFO: FW_VERSION command processed");
+
+            break;
+        }
+
+        // Stat commands
+        case RNODECMD_STAT_RX: {
+            // 4 bytes buffer - RNode format
+            uint8_t buf[4] = {
+                (uint8_t)(stats.rxCount >> 24), (uint8_t)(stats.rxCount >> 16),
+                (uint8_t)(stats.rxCount >> 8),  (uint8_t)(stats.rxCount)
+            };
+            kiss_sendFrame(RNODECMD_STAT_RX, buf, 4);
+
+            #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+            console->println("DEBUG: STAT_RX command processed");
+            console->printf("DEBUG: RX: %i\n", stats.rxCount);
+            #endif
+
+            break;
+        }
+
+        case RNODECMD_STAT_TX: {
+            // 4 bytes buffer - RNode format
+            uint8_t buf[4] = {
+                (uint8_t)(stats.txCount >> 24), (uint8_t)(stats.txCount >> 16),
+                (uint8_t)(stats.txCount >> 8),  (uint8_t)(stats.txCount)
+            };
+            kiss_sendFrame(RNODECMD_STAT_TX, buf, 4);
+
+            #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+            console->println("DEBUG: STAT_TX command processed");
+            console->printf("DEBUG: TX: %i\n", stats.txCount);
+            #endif
+            
+            break;
+        }
+
+        case RNODECMD_STAT_RSSI: {
+            uint8_t buf = (int8_t)stats.lastRssi;
+            kiss_sendFrame(RNODECMD_STAT_RSSI, &buf, 1);
+
+            #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+            console->println("DEBUG: STAT_RSSI command processed");
+            console->printf("DEBUG: LAST RSSI: %i\n", stats.lastRssi);
+            #endif
+
+            break;
+        }
+
+        case RNODECMD_STAT_SNR: {
+            // SNR = int8 * 4 (1/4 dB)
+            int8_t snrQ = (int8_t)(stats.lastSnr * 4.0f);
+            kiss_sendFrame(RNODECMD_STAT_SNR, (uint8_t*)&snrQ, 1);
+
+            #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+            console->println("DEBUG: STAT_SNR command processed");
+            console->printf("DEBUG: LAST SNR: %i\n", stats.lastSnr);
+            #endif
+
+            break;
+        }
+
+        // LoRa operate commands
+        case RNODECMD_RADIO_STATE:
+        case RNODECMD_FREQUENCY:
+        case RNODECMD_BANDWIDTH:
+        case RNODECMD_SF:
+        case RNODECMD_CR:
+        case RNODECMD_TXPOWER:
+        case RNODECMD_RADIO_LOCK:
+        case RNODECMD_IMPLICIT:
+        case RNODECMD_DATA: {
+            if (!command_enqueue(command, payload, payloadLen)) {
+                // Queue full
+                uint8_t err = RNODECMD_ERROR_QUEUE_FULL;
+                kiss_sendFrame(RNODECMD_ERROR, &err, 1);
+            }
 
             break;
         }
@@ -273,6 +606,7 @@ class RNodeRxCallbacks : public NimBLECharacteristicCallbacks {
 #pragma endregion // BLE callbacks
 
 
+
 #pragma region Functions
 
 
@@ -297,6 +631,9 @@ bool begin() {
         console->println("CRITICAL: Cannot start LoRa!");
         return false;
     }
+
+    console->println("INFO: Starting LoRa backend");
+    radio.setPacketReceivedAction(radio_receive);
 
     console->println("INFO: Starting bluetooth");
     NimBLEDevice::init(CONFIG_RNODE_BLE_NAME); // Must start with "RNode"
@@ -331,6 +668,17 @@ bool begin() {
 
     console->println("INFO: Starting advertising");
     bleAdvertising->start();
+
+    console->println("INFO: Starting radio thread");
+    xTaskCreatePinnedToCore(
+        radio_task,            // Task function
+        "RNode backend",       // Debug name
+        RADIO_TASK_STACK_SIZE, // Stack size
+        NULL,                  // Parameters
+        1,                     // Priority
+        NULL,                  // Handler
+        1                      // Core (1 - second)
+    );
 
     console->println("INFO: RNode mode bootstrap completed");
     console->println("Waiting for connection...");
@@ -369,7 +717,12 @@ bool end() {
 
     // Reset values to default
     deviceConnected = false;
-    radioEnabled = false;
+    //radioEnabled = false;
+
+    // Reset stats and queue
+    queue_head = 0;
+    queue_tail = 0;
+    stats = RNode::Stats();
 
     // Reset KISS parser
     kiss_bufferIndex = 0;
@@ -389,7 +742,7 @@ bool end() {
 #pragma region Additional functions
 
 bool isDeviceConnected() { return deviceConnected; }
-bool getRadioState()     { return radioEnabled; }
+bool getRadioState()     { return stats.radioEnabled; }
 
 #pragma endregion // Additional functions
 
