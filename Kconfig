@@ -263,6 +263,17 @@ config CONSOLE_FORMATTED_BUFFER_SIZE
 endmenu # In-Mode console (terminal)
 
 
+menu "Bluetooth"
+
+config BLU_NAME
+    string "Device name"
+    default "RDesk"
+    help
+      Bluetooth device name only for bridge mode
+
+endmenu
+
+
 menu "LoRa"
 
 comment "Module: SX1262"
@@ -482,7 +493,7 @@ config KISS_BUFFER_SIZE
       Default: 512
 
 config RNODE_BLE_NAME
-    string "BLE name"
+    string "Device name (ONLY FOR RNODE)"
     default "RNode RDesk"
     help
       BLE device and advertising name for RNode mode.
