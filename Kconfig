@@ -271,6 +271,14 @@ config BLU_NAME
     help
       Bluetooth device name only for bridge mode
 
+config BLU_BUFFER_SIZE
+    int "FOR BRIDGE: Queue buffer size"
+    range 128 10240
+    default 2048
+    help
+      Only for bridge mode.
+      In bytes.
+
 endmenu
 
 
