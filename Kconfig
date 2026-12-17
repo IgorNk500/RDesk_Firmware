@@ -278,6 +278,16 @@ config BLU_BUFFER_SIZE
     help
       Only for bridge mode.
       In bytes.
+      Recommended 2048
+
+config BLU_FRAME_SIZE
+    int "FOR BRIDGE: Frame size"
+    range 128 10240
+    default 512
+    help
+      Only for bridge mode.
+      In bytes.
+      Recommended 512
 
 endmenu
 
