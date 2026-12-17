@@ -3,8 +3,7 @@
  *
  * BRIDGE MENU
 */
-#ifndef _BRIDGE_MENU_HPP
-#define _BRIDGE_MENU_HPP
+#pragma once
 #include <locale.h>
 #include <smooth.h>
 

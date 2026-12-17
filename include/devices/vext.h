@@ -1,7 +1,6 @@
 // vext.h
 // VEXT line controller for Heltec WiFi LoRa 32 V4 and V3
-#ifndef _VEXT_H
-#define _VEXT_H
+#pragma once
 
 
 #if defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
@@ -39,6 +38,3 @@ inline void vext_enable() {}
 inline void vext_disable() {}
 
 #endif // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
-
-
-#endif // _VEXT_H

@@ -1,7 +1,6 @@
 // rnode/commands.h
 // RNode commands enumerated class (constexpr)
-#ifndef _RNODE_COMMANDS
-#define _RNODE_COMMANDS
+#pragma once
 #include <cstdint>
 
 /*
@@ -68,5 +67,3 @@ constexpr enum class RNodeCommand : uint8_t {
 // DETECT specials
 #define RNODECMD_DETECT_REQ  0x73
 #define RNODECMD_DETECT_RESP 0x46
-
-#endif // _RNODE_COMMANDS

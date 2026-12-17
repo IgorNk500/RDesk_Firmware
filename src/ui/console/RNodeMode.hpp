@@ -3,8 +3,7 @@
  *
  * RNODE MODE
  */
-#ifndef _RNODE_MODE_HPP
-#define _RNODE_MODE_HPP
+#pragma once
 #include <locale.h>
 #include "BaseConsole.hpp"
 
@@ -32,5 +31,3 @@ namespace ReticulumBridge {
     EXTERN RNodeMode rnodeMode;
 
 } // namespace ReticulumBridge
-
-#endif // _RNODE_MODE_HPP

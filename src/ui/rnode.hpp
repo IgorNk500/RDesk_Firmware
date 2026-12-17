@@ -3,8 +3,7 @@
  *
  * RNODE MENU
 */
-#ifndef _RNODE_MENU_HPP
-#define _RNODE_MENU_HPP
+#pragma once
 #include <locale.h>
 #include <smooth.h>
 
@@ -24,5 +23,3 @@ namespace ReticulumBridge {
 
     EXTERN RNodeMenu rnodeMenu;
 }
-
-#endif // _RNODE_MENU_HPP

@@ -3,8 +3,7 @@
  *
  * SETTINGS MENU
 */
-#ifndef _SETTINGS_MENU_HPP
-#define _SETTINGS_MENU_HPP
+#pragma once
 #include <locale.h>
 #include <smooth.h>
 
@@ -24,5 +23,3 @@ namespace ReticulumBridge {
 
     EXTERN SettingsMenu settingsMenu;
 }
-
-#endif // _SETTINGS_MENU_HPP

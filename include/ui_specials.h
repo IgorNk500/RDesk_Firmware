@@ -1,6 +1,5 @@
 // Special macroses for UI
-#ifndef _UI_SPECIALS_H
-#define _UI_SPECIALS_H
+#pragma once
 
 // To string converter
 #define TO_STR_IMPL(x) #x
@@ -31,5 +30,3 @@
 #define log_critical(text) log(text, "CRIT")
 
 #pragma endregion
-
-#endif // _UI_SPECIALS_H

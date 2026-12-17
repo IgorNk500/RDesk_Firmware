@@ -1,7 +1,6 @@
 // preloader/PreloaderConsole.hpp: header for preloader/PreloaderConsole.cpp
 // Simple logging console for devices initialization process
-#ifndef _PRELOADER_CONSOLE_HPP
-#define _PRELOADER_CONSOLE_HPP
+#pragma once
 #include <Adafruit_SSD1306.h>
 
 #include <config.h>

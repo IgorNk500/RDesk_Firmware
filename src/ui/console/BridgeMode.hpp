@@ -3,8 +3,7 @@
  *
  * BRIDGE MODE
  */
-#ifndef _BRIDGE_MODE_HPP
-#define _BRIDGE_MODE_HPP
+#pragma once
 #include "BaseConsole.hpp"
 
 #include <locale.h>
@@ -34,5 +33,3 @@ namespace ReticulumBridge {
     EXTERN BridgeMode bridgeMode;
 
 } // namespace ReticulumBridge
-
-#endif // _BRIDGE_MODE_HPP

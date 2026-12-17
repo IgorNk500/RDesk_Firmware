@@ -1,7 +1,6 @@
 // devices/wakeup.h
 // Wakeup from Deep Sleep config
-#ifndef _DEVICES_RTC_H
-#define _DEVICES_RTC_H
+#pragma once
 #include <Arduino.h>
 
 #if defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
@@ -21,5 +20,3 @@
 #endif // CONFIG_CONTROLS_ENCODER
 
 #endif // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
-
-#endif // _DEVICES_RTC_H

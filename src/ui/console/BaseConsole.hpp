@@ -1,7 +1,6 @@
 // ui/console/BaseConsole.hpp: header for ui/console/BaseConsole.cpp
 // Base console class for mode debug. Based on SmoothPage
-#ifndef _BASE_CONSOLE_UI_HPP
-#define _BASE_CONSOLE_UI_HPP
+#pragma once
 #include <config.h>
 #include <smooth.h>
 
@@ -80,5 +79,3 @@ namespace ReticulumBridge {
     
     };
 }
-
-#endif // _BASE_CONSOLE_UI_HPP

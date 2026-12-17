@@ -3,8 +3,7 @@
  *
  * MAIN MENU
 */
-#ifndef _MAIN_MENU_HPP
-#define _MAIN_MENU_HPP
+#pragma once
 #include <locale.h>
 #include <smooth.h>
 
@@ -27,5 +26,3 @@ namespace ReticulumBridge {
 
     EXTERN MainMenu mainMenu;
 }
-
-#endif // _MAIN_MENU_HPP

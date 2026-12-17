@@ -6,8 +6,8 @@
  * Do not include this! Use <smooth.h> instead
  */
 
-#ifndef _SMOOTH_JOYSTICK_H
-#define _SMOOTH_JOYSTICK_H
+#pragma once
+
 #include <devices/pins.h>
 #include <config.h>
 
@@ -241,5 +241,3 @@ private:
     }
 
 };
-
-#endif // _SMOOTH_JOYSTICK_H

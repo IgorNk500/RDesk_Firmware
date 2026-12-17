@@ -1,8 +1,7 @@
 // lora_defaults.h
 // LoRa default params (from Kconfig) loader
 // CHOICE definitions -> number definitions
-#ifndef _LORA_DEFAULTS_H
-#define _LORA_DEFAULTS_H
+#pragma once
 #include <config.h>
 
 // Default BandWidth
@@ -47,5 +46,3 @@
 #define CONFIG_LORA_VOLTAGE 3.3F
 #warning TCXO power: 3.3V. Make sure you power the module with a higher (>200 mV) voltage! 5V for VDD recommended
 #endif // Default TCXO Voltage
-
-#endif // _LORA_DEFAULTS_H

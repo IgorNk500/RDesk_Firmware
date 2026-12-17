@@ -3,8 +3,7 @@
  *
  * KISS - Keep It Simple, Stupid
  */
-#ifndef _RNODE_EMULATOR
-#define _RNODE_EMULATOR
+#pragma once
 #include "ui/console/BaseConsole.hpp" // Logging
 
 #ifndef EXTERN
@@ -46,5 +45,3 @@ EXTERN bool getRadioState();
 #pragma endregion // Additional functions
 
 } // namespace RNode
-
-#endif // _RNODE_EMULATOR

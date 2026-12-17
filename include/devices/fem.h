@@ -1,7 +1,7 @@
 // devices/fem.h
 // FEM and LNA amplifier controller
-#ifndef _FEM_H
-#define _FEM_H
+#pragma once
+
 #include <Arduino.h>
 #include <config.h>
 
@@ -41,5 +41,3 @@ inline void fem_enable() {}
 inline void fem_disable() {}
 
 #endif // defined(CONFIG_LORA_FEM_ENABLED) && CONFIG_LORA_FEM_ENABLED == 1
-
-#endif // _FEM_H
