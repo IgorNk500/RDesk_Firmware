@@ -8,9 +8,8 @@
 #include <devices/fem.h>
 
 namespace RDesk_Radio {
-
-    static bool status         = false; // false - not initialized; true - initialized, but can be error
-    static bool standby_status = false; // false - in sleep; true - ready or standby
+    bool status         = false; // false - not initialized; true - initialized, but can be error
+    bool standby_status = false; // false - in sleep; true - ready or standby
 
     SPIClass interface(FSPI);
 
@@ -37,7 +36,7 @@ namespace RDesk_Radio {
                            CONFIG_LORA_BW,
                            CONFIG_LORA_SF, 
                            CONFIG_LORA_CR,
-                           RADIOLIB_SX126X_SYNC_WORD_PRIVATE, // Private, because public only for LoRaWAN; Reticulum isnt LoRaWAN
+                           RADIOLIB_SX126X_SYNC_WORD_PRIVATE, // Private, because public only for LoRaWAN. Reticulum isnt LoRaWAN
                            CONFIG_LORA_POWER,
                            CONFIG_LORA_PL,
                            CONFIG_LORA_VOLTAGE

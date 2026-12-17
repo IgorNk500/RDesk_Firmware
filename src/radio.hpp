@@ -15,6 +15,9 @@ namespace RDesk_Radio {
     inline constexpr int16_t success = RADIOLIB_ERR_NONE;
 
 
+    EXTERN bool status         = false; // false - not initialized; true - initialized, but can be error
+    EXTERN bool standby_status = false; // false - in sleep; true - ready or standby
+
     EXTERN SPIClass interface; // SPI Interface
     EXTERN Module module;      // Low-level hardware class
     EXTERN SX1262 radio;       // SX1262 Driver
@@ -36,5 +39,5 @@ namespace RDesk_Radio {
      *   @returns Status: `true` - completed; `false` - begin via `begin()` or disable module via `sleep()`
      */
     EXTERN bool standby();
-    
+
 } // namespace RDesk_Radio
