@@ -233,7 +233,7 @@ namespace ReticulumBridge {
             this,       // Parameters
             1,          // Priority
             NULL,       // Handle
-            1           // Run on second code
+            1           // Run on second core
         );
     }
 }
