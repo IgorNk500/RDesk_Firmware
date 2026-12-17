@@ -14,8 +14,8 @@ namespace ReticulumBridge {
         static constexpr uint8_t LINE_LEN      = CONFIG_CONSOLE_LINE_LEN;
         static constexpr uint8_t VISIBLE_LINES = CONFIG_CONSOLE_VISIBLE_LINES;
 
-        
-        /* VOLATILE. BECAUSE PRINTING FUNCTIONS CAN BE CALLED FROM onOpenTask() (see BaseConsole.cpp) THREAD*/
+
+        /* VOLATILE. BECAUSE PRINTING FUNCTIONS CAN BE CALLED FROM onOpenTask() (see BaseConsole.cpp) THREAD */
 
         volatile char _lines[MAX_LINES][LINE_LEN];
 
