@@ -718,16 +718,23 @@ bool end() {
     // Reset values to default
     deviceConnected = false;
     //radioEnabled = false;
+    dataReady = false;
+    radio_receive_enable = true;
 
     // Reset stats and queue
     queue_head = 0;
     queue_tail = 0;
     stats = RNode::Stats();
+    
 
     // Reset KISS parser
     kiss_bufferIndex = 0;
     kiss_inFrame = false;
     kiss_escapeNext = false;
+
+    // Stop backend
+    queueThreadRunning = false;
+    radio.clearPacketReceivedAction();
 
     // Shutdown, BUT NOT DEINIT radio
     RDesk_Radio::sleep();
