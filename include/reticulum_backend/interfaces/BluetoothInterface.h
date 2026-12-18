@@ -5,6 +5,9 @@
 #pragma once
 #include <cstdint>
 #include <FreeRTOS.h>
+
+#include "reticulum_backend/logging.h"
+
 #include <microReticulum/Interface.h>
 #include <microReticulum/Bytes.h>
 //#include <microReticulum/Type.h>
