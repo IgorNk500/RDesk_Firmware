@@ -154,7 +154,7 @@ public:
     void stop() override {
         if (bleServer == nullptr) return;
 
-        console->println("Bluetooth: INFO: Sthutting down...");
+        console->println("Bluetooth: INFO: Shutting down...");
         console->println("Bluetooth: Please, wait");
 
         // Stop advertising
