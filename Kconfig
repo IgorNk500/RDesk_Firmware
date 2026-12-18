@@ -265,11 +265,15 @@ endmenu # In-Mode console (terminal)
 
 menu "Bluetooth"
 
+comment "There are Bluetooth config for Bridge mode only"
+comment "For RNode mode, see RNode menu"
+
 config BLU_NAME
     string "Device name"
     default "RDesk"
     help
-      Bluetooth device name only for bridge mode
+      Bluetooth device name only for bridge mode.
+      For RNode mode, see "RNode" menu
 
 config BLU_BUFFER_SIZE
     int "FOR BRIDGE: Queue buffer size"
@@ -370,19 +374,19 @@ endchoice # Default bandwidth
 config LORA_SF
     int "Default Spreading Factor"
     range 5 12
-    default 9
+    default 8
 
 config LORA_CR
     int "Default Coding Rate: 4/..."
     range 5 8
-    default 7
+    default 5
     help
       Coding Rate in 4/NUMBER format
 
 config LORA_PL
     int "Default Preamble Length"
     range 1 65535
-    default 8
+    default 18
 
 choice
     prompt "Default TCXO Voltage"
@@ -485,6 +489,22 @@ endmenu # LoRa radio module
 
 
 menu "Reticulum"
+
+choice
+    prompt "Frequency Zone"
+    default RETICULUM_ZONE_EUROPE
+    help
+      Select your zone for recommended frequency selection.
+      Frequency for Europe: 867.2 MHz
+      Frequency for USA:    915 MHz
+
+    config RETICULUM_ZONE_EUROPE
+        bool "Europe / Russia: 867.2 MHz"
+    
+    config RETICULUM_ZONE_USA
+        bool "USA: 915 MHz"
+
+endchoice # Frequency Zone
 
 comment "microReticulum config"
 
