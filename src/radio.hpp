@@ -15,8 +15,8 @@ namespace RDesk_Radio {
     inline constexpr int16_t success = RADIOLIB_ERR_NONE;
 
 
-    EXTERN bool status         = false; // false - not initialized; true - initialized, but can be error
-    EXTERN bool standby_status = false; // false - in sleep; true - ready or standby
+    EXTERN bool status;         // false - not initialized; true - initialized, but can be error
+    EXTERN bool standby_status; // false - in sleep; true - ready or standby
 
     EXTERN SPIClass interface; // SPI Interface
     EXTERN Module module;      // Low-level hardware class
