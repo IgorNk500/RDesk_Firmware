@@ -275,33 +275,6 @@ config BLU_NAME
       Bluetooth device name only for bridge mode.
       For RNode mode, see "RNode" menu
 
-config BLU_BUFFER_SIZE
-    int "FOR BRIDGE: Queue buffer size"
-    range 128 10240
-    default 2048
-    help
-      Only for bridge mode.
-      In bytes.
-      Recommended 2048
-
-config BLU_FRAME_SIZE
-    int "FOR BRIDGE: Frame size"
-    range 128 10240
-    default 512
-    help
-      Only for bridge mode.
-      In bytes.
-      Recommended 512
-
-config BLU_BUFFER_CAP
-    int "FOR BRIDGE: Cap buffer size"
-    range 128 10240
-    default 1024
-    help
-      Only for bridge mode.
-      In bytes.
-      Recommended 1024
-
 endmenu
 
 
@@ -547,7 +520,52 @@ endchoice
 endmenu # Reticulum
 
 
-menu "RNode communication"
+menu "Bridge mode"
+
+comment "----- LORA -----"
+
+config BLORA_BUFFER_SIZE
+    int "Queue buffer size"
+    range 128 10240
+    default 2048
+    help
+      Only for bridge mode.
+      In bytes.
+      Recommended 2048     
+
+comment "----- BLUETOOTH -----"
+
+config BLU_BUFFER_SIZE
+    int "Queue buffer size"
+    range 128 10240
+    default 2048
+    help
+      Only for bridge mode.
+      In bytes.
+      Recommended 2048
+
+config BLU_FRAME_SIZE
+    int "Frame size"
+    range 128 10240
+    default 512
+    help
+      Only for bridge mode.
+      In bytes.
+      Recommended 512
+
+config BLU_BUFFER_CAP
+    int "Cap buffer size"
+    range 128 10240
+    default 1024
+    help
+      Only for bridge mode.
+      In bytes.
+      Recommended 1024
+
+endmenu # Bridge mode
+
+
+menu "RNode mode"
 
 config KISS_BUFFER_SIZE
     int "KISS buffer size"
