@@ -22,11 +22,11 @@ namespace RDesk_Radio {
      *   @returns SX1262 driver exit code; RADIOLIB_ERR_NONE or (0) - success
      */
     int16_t begin() {
-        // Startup FEM
-        fem_begin();
-        fem_enable();
-
         if (!status) {
+            // Startup FEM
+            fem_begin();
+            fem_enable();
+
             // Startup SPI
             interface.begin(CONFIG_PIN_LORA_SCK, CONFIG_PIN_LORA_MISO, CONFIG_PIN_LORA_MOSI, CONFIG_PIN_LORA_NSS);
 
@@ -42,7 +42,15 @@ namespace RDesk_Radio {
                             CONFIG_LORA_PL,
                             CONFIG_LORA_VOLTAGE
                             );
-        } else return RDesk_Radio::success; // The module was initialized previously
+        } else {
+            // The module was initialized previously
+            if (!standby_status) {
+                // The module in the sleep
+                if (RDesk_Radio::standby()) return RDesk_Radio::success;
+                else return RADIOLIB_ERR_UNKNOWN;
+            } else return RDesk_Radio::success;
+
+        }
     }
 
     /*!
@@ -67,7 +75,7 @@ namespace RDesk_Radio {
         if (!status || standby_status) return false;
 
         fem_enable();
-        radio.standby();
+        if (radio.standby() != RDesk_Radio::success) return false;
 
         standby_status = true;
         return true;
