@@ -177,7 +177,7 @@ public:
         this->joystick.deadzone(CONFIG_JOYSTICK_DEADZONE);
         this->joystick.exponent(GJ_CUBIC);
 
-        // Configure instance (for joystick and button handler)
+        // Configure instance (for button handler)
         instance() = this;
 
         // Attach button interrput
