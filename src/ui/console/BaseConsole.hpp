@@ -1,6 +1,8 @@
 // ui/console/BaseConsole.hpp: header for ui/console/BaseConsole.cpp
 // Base console class for mode debug. Based on SmoothPage
 #pragma once
+#include <FreeRTOS.h>
+
 #include <config.h>
 #include <smooth.h>
 
@@ -14,16 +16,15 @@ namespace ReticulumBridge {
         static constexpr uint8_t LINE_LEN      = CONFIG_CONSOLE_LINE_LEN;
         static constexpr uint8_t VISIBLE_LINES = CONFIG_CONSOLE_VISIBLE_LINES;
 
+        SemaphoreHandle_t _mux = xSemaphoreCreateMutex();
 
-        /* VOLATILE. BECAUSE PRINTING FUNCTIONS CAN BE CALLED FROM onOpenTask() (see BaseConsole.cpp) THREAD */
+        char _lines[MAX_LINES][LINE_LEN];
 
-        volatile char _lines[MAX_LINES][LINE_LEN];
-
-        volatile uint8_t _head = 0;            // Line index
-        volatile uint8_t _position = 0;        // Cursor position in _head
-        volatile uint8_t _count = 0;           // Used buffer size (in lines)
-        volatile uint8_t _scrollOffset = 0;    // Scroll offset
-        volatile bool _update_required = true; // Display flip required
+        uint8_t _head = 0;            // Line index
+        uint8_t _position = 0;        // Cursor position in _head
+        uint8_t _count = 0;           // Used buffer size (in lines)
+        uint8_t _scrollOffset = 0;    // Scroll offset
+        bool _update_required = true; // Display flip required
 
         void newLine();
 

@@ -18,6 +18,8 @@ static void onOpenTask(void *pvParameters) {
 namespace ReticulumBridge {
 
     void BaseConsole::newLine() {
+        xSemaphoreTake(_mux, portMAX_DELAY);
+
         _head = (_head + 1) % MAX_LINES;
         _position = 0;
         _lines[_head][0] = '\0'; // Clear the line
@@ -32,12 +34,16 @@ namespace ReticulumBridge {
         } else {
             _scrollOffset = 0;
         }
+
+        xSemaphoreGive(_mux);
     }
 
     BaseConsole::BaseConsole(const char* n_title) : title(n_title) { clear(); }
 
     // Clear the console
     void BaseConsole::clear() {
+        xSemaphoreTake(_mux, portMAX_DELAY);
+
         _head = 0;
         _position = 0;
         _count = 0;
@@ -45,6 +51,8 @@ namespace ReticulumBridge {
         _lines[0][0] = '\0';
 
         _update_required = true;
+
+        xSemaphoreGive(_mux);
     }
 
     // Print text
@@ -53,6 +61,8 @@ namespace ReticulumBridge {
 
         // Synchronize with Serial
         Serial.print(text);
+
+        xSemaphoreTake(_mux, portMAX_DELAY);
 
         for (size_t i = 0; text[i] != '\0'; i++) {
             char c = text[i];
@@ -76,6 +86,8 @@ namespace ReticulumBridge {
         }
 
         _update_required = true;
+
+        xSemaphoreGive(_mux);
     }
 
     // Print single character
@@ -132,10 +144,15 @@ namespace ReticulumBridge {
 
     // On animation flip
     bool BaseConsole::tick(SmoothUI&, uint32_t dtMs) {
+        if (!xSemaphoreTake(_mux, 0)) return;
+
         if (_update_required) {
             _update_required = false;
+            xSemaphoreGive(_mux);
             return true;
         }
+
+        xSemaphoreGive(_mux);
         return false;
     }
 
@@ -150,6 +167,8 @@ namespace ReticulumBridge {
         // Print title
         gfx.setCursor(2 + ox, 1);
         gfx.print(this->title);
+
+        if (!xSemaphoreTake(_mux, 0)) return;
 
         // Print scroll offset
         gfx.setCursor(86 + ox, 1);
@@ -178,11 +197,15 @@ namespace ReticulumBridge {
             uint8_t barY = 13 + ((barAreaH - barH) * (maxScroll - _scrollOffset)) / maxScroll;
             gfx.fillRect(125 + ox, barY, 2, barH, 1);
         }
+
+        xSemaphoreGive(_mux);
     }
 
     // Event handler
     // On new event
     void BaseConsole::event(SmoothUI& ui, SmoothEvent e) {
+        if (!xSemaphoreTake(_mux, 0)) return;
+
         uint8_t maxScroll = (_count > VISIBLE_LINES) ? (_count - VISIBLE_LINES) : 0;
 
         if (e == SmoothEvent::Prev && _scrollOffset < maxScroll) {
@@ -219,6 +242,8 @@ namespace ReticulumBridge {
         }
 
         //return false;
+
+        xSemaphoreGive(_mux);
     }
 
     void BaseConsole::onOpen() {}
