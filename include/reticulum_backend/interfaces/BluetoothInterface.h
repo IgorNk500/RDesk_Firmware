@@ -6,14 +6,14 @@
 #include <microReticulum/Interface.h>
 #include <microReticulum/Bytes.h>
 #include <microReticulum/Type.h>
-using namespace RNS;
+//using namespace RNS;
 
 #include <NimBLEDevice.h>
 
 #include <config.h>
 #include <rnode/nus.h> // NUS from RNode used
 #include "ui/console/BaseConsole.hpp"
-using ReticulumBridge::BaseConsole;
+//using ReticulumBridge::BaseConsole;
 
 #include <reticulum_backend/defs.h>
 
@@ -31,9 +31,9 @@ namespace BluetoothInterface {
 class BridgeCallbacks : public NimBLEServerCallbacks {
 public:
     bool deviceConnected = false;
-    BaseConsole *console = nullptr;
+    ReticulumBridge::BaseConsole *console = nullptr;
 
-    BridgeCallbacks(BaseConsole *new_console) : console(new_console) {}
+    BridgeCallbacks(ReticulumBridge::BaseConsole *new_console) : console(new_console) {}
 
     void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
         deviceConnected = true;
@@ -73,7 +73,7 @@ private:
     NimBLECharacteristic *bleCharacteristic = nullptr;
 
     const char *ble_name;
-    BaseConsole *console = nullptr;
+    ReticulumBridge::BaseConsole *console = nullptr;
 
     BridgeCallbacks callbacks;
     BridgeRxCallbacks rxCallbacks;
@@ -90,7 +90,8 @@ public:
 
     bool deviceConnected;
 
-    BluetoothInterface(BaseConsole new_console, const char* new_ble_name = CONFIG_BLU_NAME, const char* name = RBRIDGE_BLUETOOTH_INTERFACE_NAME) : 
+    BluetoothInterface(ReticulumBridge::BaseConsole new_console, const char* new_ble_name = CONFIG_BLU_NAME, 
+                       const char* name = RBRIDGE_BLUETOOTH_INTERFACE_NAME) : 
     InterfaceImpl(name), console(&new_console), deviceConnected(false), ble_name(new_ble_name),
     callbacks(&new_console), rxCallbacks() {
         // Interface configuration
