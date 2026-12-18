@@ -1,5 +1,7 @@
 // reticulum_backend/interfaces/BluetoothInterface.h
 // Reticulum Bridge mode backend interface (Bluetooth)
+// Made for C++
+// Copyright 2026 IgorNk500
 #pragma once
 #include <cstdint>
 #include <FreeRTOS.h>
@@ -86,7 +88,7 @@ private:
 public:
     // Interface bitrate
     static constexpr uint32_t BITRATE_GUESS = 700000; // bps
-    static constexpr uint32_t HW_MTU        = 500;
+    static constexpr uint32_t HW_MTU        = 500;    // 508 - max
 
     bool deviceConnected;
 
