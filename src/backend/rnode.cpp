@@ -326,6 +326,8 @@ void radio_poll() {
         kiss_sendFrame(RNODECMD_ERROR, &err, 1);
     } else {
         console->printf("ERROR: Unknown RadioLib error in RX: %i\n", status);
+        const uint8_t err = RNODECMD_ERROR_MODEM_TIMEOUT;
+        kiss_sendFrame(RNODECMD_ERROR, &err, 1);
     }
 
     // Restart reciveing
