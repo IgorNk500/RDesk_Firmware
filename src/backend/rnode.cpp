@@ -649,8 +649,8 @@ void set_console(ReticulumBridge::BaseConsole *new_console) { console = new_cons
 
 
 /*!
- *  @brief Configure and run backend 
- *   @return Status: `true` - completed; `false` - LoRa startup error excepted or set console via set_console() 
+ *  @brief Configure and run backend
+ *   @return Status: `true` - completed; `false` - LoRa startup error excepted or set console via set_console()
  */
 bool begin() {
     if (console == nullptr) return false;
