@@ -39,12 +39,12 @@ public:
 
     void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
         deviceConnected = true;
-        console->println("INFO: Client connected");
+        console->println("Bluetooth: INFO: Client connected");
     }
 
     void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
         deviceConnected = false;
-        console->println("INFO: Client disconnected");
+        console->println("Bluetooth: INFO: Client disconnected");
 
         // Restart advertising
         NimBLEDevice::startAdvertising();
@@ -106,13 +106,13 @@ public:
     /// @brief Initialize interface
     /// @returns `true`
     bool start() override {
-        console->println("INFO: Prepairing buffers");
+        console->println("Bluetooth: INFO: Prepairing buffers");
         _rxStream = xStreamBufferCreate(CONFIG_BLU_BUFFER_SIZE, 1);
 
-        console->println("INFO: Starting bluetooth");
+        console->println("Bluetooth: INFO: Starting bluetooth");
         NimBLEDevice::init(ble_name);
 
-        console->println("INFO: Configuring bluetooth");
+        console->println("Bluetooth: INFO: Configuring bluetooth");
         bleServer = NimBLEDevice::createServer();
         bleServer->setCallbacks(&this->callbacks); // Configure callbacks
 
@@ -131,18 +131,18 @@ public:
         );
         bleRxCharacteristic->setCallbacks(&this->rxCallbacks);
 
-        console->println("INFO: Starting bluetooth service");
+        console->println("Bluetooth: INFO: Starting bluetooth service");
         bleService->start();
 
-        console->println("INFO: Configuring advertising");
+        console->println("Bluetooth: INFO: Configuring advertising");
         NimBLEAdvertising* bleAdvertising = NimBLEDevice::getAdvertising();
         bleAdvertising->addServiceUUID(NUS_SERVICE_UUID);
         bleAdvertising->setName(ble_name);
 
-        console->println("INFO: Starting advertising");
+        console->println("Bluetooth: INFO: Starting advertising");
         bleAdvertising->start();
 
-        console->println("INFO: Bridge mode bootstrap completed");
+        console->println("Bluetooth: INFO: Interface bootstrap completed");
 
         return true;
     }
@@ -151,8 +151,8 @@ public:
     void stop() override {
         if (bleServer == nullptr) return;
 
-        console->println("INFO: Sthutting down...");
-        console->println("Please, wait");
+        console->println("Bluetooth: INFO: Sthutting down...");
+        console->println("Bluetooth: Please, wait");
 
         // Stop advertising
         NimBLEDevice::stopAdvertising();
@@ -165,8 +165,8 @@ public:
         // Deinit and dealloc callbacks, servers, objects and etc.
         // NimBLEDevice::deinit(true) automatically disconnects devices
         if (!NimBLEDevice::deinit(true)) {
-            console->println("ERROR: Cannot shutdown fully");
-            console->println('TIP: Try reboot device (only via "Reboot" in main screen!!!)');
+            console->println("Bluetooth: ERROR: Cannot shutdown fully");
+            console->println('Bluetooth: TIP: Try reboot device (only via "Reboot" in main screen!!!)');
         }
 
         // Set to NULL pointer for security
@@ -179,20 +179,22 @@ public:
 
     // Update interface
     void loop() override {
-        // Unpack data
+        if (xStreamBufferIsEmpty(_rxStream) == pdFALSE) {
+            // Unpack data
 
-        /// Get prefix
-        uint8_t prefix[2];
-        if (xStreamBufferReceive(_rxStream, prefix, 2, 0) != 2) return; // Check prefix
-        uint16_t len = (uint16_t(prefix[0]) << 8) | prefix[1];
-        if (xStreamBufferBytesAvailable(_rxStream) < len) return;       // Check status
+            /// Get prefix
+            uint8_t prefix[2];
+            if (xStreamBufferReceive(_rxStream, prefix, 2, 0) != 2) return; // Check prefix
+            uint16_t len = (uint16_t(prefix[0]) << 8) | prefix[1];
+            if (xStreamBufferBytesAvailable(_rxStream) < len) return;       // Check status
 
-        /// Get frame
-        uint8_t frame[CONFIG_BLU_FRAME_SIZE];
-        xStreamBufferReceive(_rxStream, frame, len, 0);
+            /// Get frame
+            uint8_t frame[CONFIG_BLU_FRAME_SIZE];
+            xStreamBufferReceive(_rxStream, frame, len, 0);
 
-        // Process frame
-        processIncomingFrame(frame, len);
+            // Process frame
+            processIncomingFrame(frame, len);
+        }
     }
 
     // Frame processor
@@ -233,6 +235,10 @@ public:
             handle_incoming(packet); // Handle packet
             _package_buffer_len = 0; // Reset position
         }
+
+        #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+        console->printf("Bluetooth: DEBUG: RX BLE: len=%d\n", frame_len);
+        #endif
     }
 
     // Get interface name
@@ -247,7 +253,7 @@ protected:
         bool status = bleCharacteristic->notify(); // Send
 
         #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
-        console->printf("DEBUG: TX BLE: len=%d\n", data.size());
+        console->printf("Bluetooth: DEBUG: TX BLE: len=%d\n", data.size());
         #endif
 
         this->handle_outgoing(data);
