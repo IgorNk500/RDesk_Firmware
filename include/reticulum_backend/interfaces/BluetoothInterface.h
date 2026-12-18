@@ -176,6 +176,10 @@ public:
         bleServer = nullptr;
         bleCharacteristic = nullptr;
 
+        // Dealloc queue buffer
+        delete _rxStream;
+        _rxStream = nullptr;
+
         // Remove pointer to console
         console = nullptr;
     }
