@@ -328,7 +328,7 @@ void radio_poll() {
     }
 
     // Restart reciveing
-    radio.startReceive();
+    //radio.startReceive();
 }
 
 #pragma endregion
