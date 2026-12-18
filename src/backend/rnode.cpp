@@ -82,7 +82,7 @@ bool command_enqueue(RNodeCommand command, const uint8_t* payload, size_t len) {
         return false;
     }
     queue[queue_head].command = command;
-    size_t copyLen = (len > CONFIG_RNODE_DATA_MAX_LEN) ? CONFIG_RNODE_DATA_MAX_LEN : len;
+    size_t copyLen = (len > CONFIG_LORA_DATA_MAX_LEN) ? CONFIG_LORA_DATA_MAX_LEN : len;
     memcpy(queue[queue_head].payload, payload, copyLen);
     queue[queue_head].payloadLen = copyLen;
     queue_head = next;
