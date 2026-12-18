@@ -82,7 +82,7 @@ bool command_enqueue(RNodeCommand command, const uint8_t* payload, size_t len) {
         return false;
     }
     queue[queue_head].command = command;
-    size_t copyLen = (len > CONFIG_LORA_DATA_MAX_LEN) ? CONFIG_LORA_DATA_MAX_LEN : len;
+    size_t copyLen = (len > RADIOLIB_SX126X_MAX_PACKET_LENGTH) ? RADIOLIB_SX126X_MAX_PACKET_LENGTH : len;
     memcpy(queue[queue_head].payload, payload, copyLen);
     queue[queue_head].payloadLen = copyLen;
     queue_head = next;
@@ -296,7 +296,7 @@ void radio_poll() {
     dataReady = false;
 
     size_t len = radio.getPacketLength();
-    if (len == 0 || len > CONFIG_LORA_DATA_MAX_LEN) return;
+    if (len == 0 || len > RADIOLIB_SX126X_MAX_PACKET_LENGTH) return;
     uint8_t buf[RADIOLIB_SX126X_MAX_PACKET_LENGTH];
 
     short status = radio.readData(buf, len);
