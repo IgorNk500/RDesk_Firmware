@@ -506,7 +506,7 @@ choice
 
 endchoice # Frequency Zone
 
-comment "microReticulum config"
+#comment "microReticulum config"
 
 choice
     prompt "microReticulum log level"
@@ -515,14 +515,33 @@ choice
     config RNS_LOG_LEVEL_NONE
 	    bool "Disabled (None)"
 
-    config RNS_LOG_LEVEL_ERR
+    config RNS_LOG_LEVEL_CRITICAL
+        bool "Critical"
+
+    config RNS_LOG_LEVEL_ERROR
 	    bool "Error"
+
+    config RNS_LOG_LEVEL_WARNING
+        bool "Warning"
+
+    config RNS_LOG_LEVEL_NOTICE
+        bool "Notice"
 
     config RNS_LOG_LEVEL_INFO
 	    bool "Info"
 
-    config RNS_LOG_LEVEL_DBG
+    config RNS_LOG_LEVEL_VERBOSE
+        bool "Verbose (only for microReticulum)"
+
+    config RNS_LOG_LEVEL_DEBUG
 	    bool "Debug"
+
+    config RNS_LOG_LEVEL_TRACE
+        bool "Trace (not recommended)"
+
+    config RNS_LOG_LEVEL_MEM
+        bool "Mem (not recommended)"
+
 endchoice
 
 endmenu # Reticulum
