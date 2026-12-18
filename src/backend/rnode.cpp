@@ -297,7 +297,7 @@ void radio_poll() {
 
     size_t len = radio.getPacketLength();
     if (len == 0 || len > CONFIG_LORA_DATA_MAX_LEN) return;
-    uint8_t buf[CONFIG_LORA_DATA_MAX_LEN];
+    uint8_t buf[RADIOLIB_SX126X_MAX_PACKET_LENGTH];
 
     short status = radio.readData(buf, len);
     if (status == RADIOLIB_ERR_NONE) {
