@@ -7,7 +7,7 @@
 #include <FreeRTOS.h>
 #include <microReticulum/Interface.h>
 #include <microReticulum/Bytes.h>
-#include <microReticulum/Type.h>
+//#include <microReticulum/Type.h>
 //using namespace RNS;
 
 #include <NimBLEDevice.h>
