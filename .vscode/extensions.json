@@ -1,9 +1,26 @@
 {
     "recommendations": [
         "Jason2866.esp-decoder",
-        "pioarduino.pioarduino-ide"
+        "pioarduino.pioarduino-ide",
+
+        "seryibaran.platformio-big-buttons",
+
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.vscode-python-envs",
+
+        "donjayamanne.githistory",
+        "eamodio.gitlens",
+
+        "nordic-semiconductor.nrf-terminal",
+
+        "ms-vscode.makefile-tools",
+
+        "ms-vscode.cpptools-extension-pack",
     ],
-    "unwantedRecommendations": [
-        "ms-vscode.cpptools-extension-pack"
+    "unwantedRecommendations": [ 
+        "platformio.platformio-ide",
+
+        "davidanson.vscode-markdownlint"
     ]
 }
