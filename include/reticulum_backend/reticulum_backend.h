@@ -2,6 +2,7 @@
 // Reticulum Bridge mode backend interfaces
 #pragma once
 
+#include "./logging.h"
 #include "./defs.h"
 
 #include "./interfaces/BluetoothInterface.h"
