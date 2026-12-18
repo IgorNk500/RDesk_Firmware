@@ -282,11 +282,6 @@ menu "LoRa"
 
 comment "Module: SX1262"
 
-config LORA_DATA_MAX_LEN
-    int "Max recieved data length"
-    range 1 4096
-    default 255
-
 config LORA_POWER
     int "Radio module power (TX Power)"
     range -9 14 if LORA_FEM_ENABLED
