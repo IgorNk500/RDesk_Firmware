@@ -48,8 +48,8 @@
 #endif // Default TCXO Voltage
 
 // Reticulum zone
-#ifdef RETICULUM_ZONE_EUROPE
+#ifdef CONFIG_RETICULUM_ZONE_EUROPE
 #define RETICULUM_FREQUENCY 867.2F
-#elifdef RETICULUM_ZONE_USA
+#elifdef CONFIG_RETICULUM_ZONE_USA
 #define RETICULUM_FREQUENCY 915.0F
 #endif
