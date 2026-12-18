@@ -46,3 +46,10 @@
 #define CONFIG_LORA_VOLTAGE 3.3F
 #warning TCXO power: 3.3V. Make sure you power the module with a higher (>200 mV) voltage! 5V for VDD recommended
 #endif // Default TCXO Voltage
+
+// Reticulum zone
+#ifdef RETICULUM_ZONE_EUROPE
+#define RETICULUM_FREQUENCY 867.2F
+#elifdef RETICULUM_ZONE_USA
+#define RETICULUM_FREQUENCY 915.0F
+#endif
