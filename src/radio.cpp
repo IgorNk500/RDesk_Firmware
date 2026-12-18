@@ -44,6 +44,17 @@ namespace RDesk_Radio {
                             );
         } else {
             // The module was initialized previously
+
+            // Reset to default values
+            radio.setFrequency(CONFIG_LORA_FREQUENCY);
+            radio.setBandwidth(CONFIG_LORA_BW);
+            radio.setSpreadingFactor(CONFIG_LORA_SF);
+            radio.setCodingRate(CONFIG_LORA_CR);
+            //radio.setSyncWord(RADIOLIB_SX126X_SYNC_WORD_PRIVATE);
+            radio.setOutputPower(CONFIG_LORA_POWER);
+            radio.setPreambleLength(CONFIG_LORA_PL);
+            radio.setTCXO(CONFIG_LORA_VOLTAGE);
+
             if (!standby_status) {
                 // The module in the sleep
                 if (RDesk_Radio::standby()) return RDesk_Radio::success;
