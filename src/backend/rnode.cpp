@@ -60,7 +60,7 @@ static void kiss_sendFrame(RNodeCommand command, const uint8_t* payload, size_t 
 volatile static bool dataReady = false;
 volatile static bool radio_receive_enable = true;
 
-void IRAM_ATTR radio_receive() {
+static void IRAM_ATTR radio_receive() {
     if (!radio_receive_enable) return;
     dataReady = true;
 }
