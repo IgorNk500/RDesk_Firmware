@@ -388,6 +388,11 @@ config LORA_PL
     range 1 65535
     default 18
 
+config LORA_TXPOWER
+    int "Default TX Power in dBm"
+    range -9 22
+    default 14
+
 choice
     prompt "Default TCXO Voltage"
     default LORA_VOLTAGE_16V
