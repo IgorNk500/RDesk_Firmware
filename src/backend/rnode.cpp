@@ -295,9 +295,9 @@ void radio_poll() {
     if (!dataReady || !stats.radioEnabled || deviceConnected) return;
     dataReady = false;
 
-    //uint8_t buf[CONFIG_RNODE_DATA_MAX_LEN];
     size_t len = radio.getPacketLength();
-    uint8_t buf[len];
+    if (len == 0 || len > CONFIG_LORA_DATA_MAX_LEN) return;
+    uint8_t buf[CONFIG_LORA_DATA_MAX_LEN];
 
     short status = radio.readData(buf, len);
     if (status == RADIOLIB_ERR_NONE) {
