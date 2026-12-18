@@ -19,7 +19,7 @@ namespace RDesk_Radio {
     
     /*! 
      *  @brief Startup FEM, SPI and SX1262
-     *   @returns SX1252 driver exit code; RADIOLIB_ERR_NONE or (0) - success
+     *   @returns SX1262 driver exit code; RADIOLIB_ERR_NONE or (0) - success
      */
     int16_t begin() {
         // Startup FEM
