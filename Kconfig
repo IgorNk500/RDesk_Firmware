@@ -310,9 +310,9 @@ menu "LoRa"
 comment "Module: SX1262"
 
 config LORA_POWER
-    int "Radio module power"
-    range 1 14 if LORA_FEM_ENABLED
-    range 1 28
+    int "Radio module power (TX Power)"
+    range -9 14 if LORA_FEM_ENABLED
+    range -9 22
     default 10 if LORA_FEM_ENABLED
     default 15
     help
@@ -387,11 +387,6 @@ config LORA_PL
     int "Default Preamble Length"
     range 1 65535
     default 18
-
-config LORA_TXPOWER
-    int "Default TX Power in dBm"
-    range -9 22
-    default 14
 
 choice
     prompt "Default TCXO Voltage"
