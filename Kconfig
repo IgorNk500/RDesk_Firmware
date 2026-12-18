@@ -525,7 +525,7 @@ menu "Bridge mode"
 comment "----- LORA -----"
 
 config BLORA_BUFFER_SIZE
-    int "Queue buffer size"
+    int "Queue buffer size for LoRa interface"
     range 128 10240
     default 2048
     help
@@ -536,7 +536,7 @@ config BLORA_BUFFER_SIZE
 comment "----- BLUETOOTH -----"
 
 config BLU_BUFFER_SIZE
-    int "Queue buffer size"
+    int "Queue buffer size for Bluetooth interface"
     range 128 10240
     default 2048
     help
@@ -545,7 +545,7 @@ config BLU_BUFFER_SIZE
       Recommended 2048
 
 config BLU_FRAME_SIZE
-    int "Frame size"
+    int "Frame size for Bluetooth interface"
     range 128 10240
     default 512
     help
@@ -554,7 +554,7 @@ config BLU_FRAME_SIZE
       Recommended 512
 
 config BLU_BUFFER_CAP
-    int "Cap buffer size"
+    int "Cap buffer size for Bluetooth interface"
     range 128 10240
     default 1024
     help
