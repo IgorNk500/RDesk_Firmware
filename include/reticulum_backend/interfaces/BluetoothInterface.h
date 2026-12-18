@@ -109,7 +109,7 @@ public:
     /// @brief Initialize interface
     /// @returns `true`
     bool start() override {
-        console->println("Bluetooth: INFO: Preparing buffers");
+        console->println("Bluetooth: INFO: Preparing buffer");
         _rxStream = xStreamBufferCreate(CONFIG_BLU_BUFFER_SIZE, 1);
 
         console->println("Bluetooth: INFO: Starting bluetooth");
