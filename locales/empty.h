@@ -58,6 +58,13 @@
 #pragma endregion
 
 
+#pragma region VIRTUAL KEYBOARD
+
+#define KEYBOARD_TITLE "Keyboard"
+
+#pragma endregion
+
+
 #pragma region SHARED LOCALES
 
 #define MENU_SHARED_NAME ""
