@@ -38,7 +38,7 @@ public:
     bool deviceConnected = false;
     ReticulumBridge::BaseConsole *console = nullptr;
 
-    BridgeCallbacks(ReticulumBridge::BaseConsole *new_console) : console(new_console) {}
+    BridgeCallbacks(ReticulumBridge::BaseConsole *new_console) : NimBLEServerCallbacks(), console(new_console) {}
 
     void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
         deviceConnected = true;
@@ -56,6 +56,12 @@ public:
 
 // Characteristic callback handler
 class BridgeRxCallbacks : public NimBLECharacteristicCallbacks {
+private:
+    SemaphoreHandle_t _sem = nullptr;
+
+public:
+    BridgeRxCallbacks(SemaphoreHandle_t new_sem) : NimBLECharacteristicCallbacks(), _sem(new_sem) {}
+
     // Data read handler
     void onWrite(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo) override {
         NimBLEAttValue value = pCharacteristic->getValue();
@@ -67,6 +73,13 @@ class BridgeRxCallbacks : public NimBLECharacteristicCallbacks {
         // Save data to the buffer
         xStreamBufferSend(_rxStream, prefix, 2, 0);
         xStreamBufferSend(_rxStream, data, len, 0);
+    }
+
+    void onStatus(NimBLECharacteristic* pCharacteristic, int code) override {
+        // Notify success
+        if (code == 0) {
+            xSemaphoreGive(_sem);
+        }
     }
 };
 
@@ -88,6 +101,9 @@ private:
     size_t  _package_buffer_len = 0;
     uint8_t _package_buffer_expectedSeq = 0;
 
+    // Semaphore
+    SemaphoreHandle_t _tx_sem = nullptr;
+
 public:
     // Interface bitrate
     static constexpr uint32_t BITRATE_GUESS = 700000; // bps
@@ -98,7 +114,7 @@ public:
     BluetoothInterface(ReticulumBridge::BaseConsole new_console, const char* new_ble_name = CONFIG_BLU_NAME, 
                        const char* name = RBRIDGE_BLUETOOTH_INTERFACE_NAME) : 
     InterfaceImpl(name), console(&new_console), deviceConnected(false), ble_name(new_ble_name),
-    callbacks(&new_console), rxCallbacks() {
+    callbacks(&new_console), rxCallbacks(_tx_sem) {
         // Interface configuration
         _IN = true;
         _OUT = true;
@@ -111,6 +127,7 @@ public:
     bool start() override {
         console->println("Bluetooth: INFO: Preparing buffer");
         _rxStream = xStreamBufferCreate(CONFIG_BLU_BUFFER_SIZE, 1);
+        _tx_sem = xSemaphoreCreateBinary();
 
         console->println("Bluetooth: INFO: Starting bluetooth");
         NimBLEDevice::init(ble_name);
@@ -255,16 +272,65 @@ public:
 
 protected:
     bool send_outgoing(const RNS::Bytes& data) override {
+        // Some checks
+        if (bleServer == nullptr || bleCharacteristic == nullptr || _tx_sem == nullptr) return false;
+        if (data.size() > 500) return false; // 500 - max for Bluetooth
 
-        bleCharacteristic->setValue(data.data(), data.size());
-        bool status = bleCharacteristic->notify(); // Send
+        const uint16_t mtu = NimBLEDevice::getMTU();
+        if (mtu <= 4) {
+            console->print("Bluetooth: ERROR: Wrong device MTU: ");
+            console->println(mtu);
+            return false;
+        }
+
+        const size_t max_payload = static_cast<size_t>(mtu) - 4;
+
+        // TX Fragmentation
+        uint8_t tx_seq = 0;
+        size_t offset = 0;
+        while (offset < data.size()) {
+            const size_t chunkLen =
+                min(max_payload, data.size() - offset);
+            const bool more = (offset + chunkLen) < data.size();
+
+            // Make header
+            // SEQ | FLAGS | LENGTH (2 BE)
+            uint8_t frame[260];
+            frame[0] = tx_seq;
+            frame[1] = more ? RETICULUM_FLAG_MORE : 0x00;
+            frame[2] = static_cast<uint8_t>((chunkLen >> 8) & 0xFF);
+            frame[3] = static_cast<uint8_t>(chunkLen & 0xFF);
+            memcpy(frame + 4, data.data() + offset, chunkLen);
+
+            const size_t frame_len = 4 + chunkLen;
+
+            // Send data
+            bool sent = false;
+            for (uint8_t attempt = 0; attempt < 3 && !sent; ++attempt) {
+                sent = bleCharacteristic->notify(frame, frame_len);
+
+                if (!sent) {
+                    if (xSemaphoreTake(_tx_sem,
+                                    pdMS_TO_TICKS(50)) != pdTRUE) {
+                        return false;
+                    }
+                }
+            }
+
+            if (!sent) {
+                console->printf("Bluetooth: ERROR: Failed TX frame: len=%i\n", frame_len);
+                return false;
+            }
+
+            tx_seq++;
+            offset += chunkLen;
+        }
 
         #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
         console->printf("Bluetooth: DEBUG: TX BLE: len=%d\n", data.size());
         #endif
-
         this->handle_outgoing(data);
-        return status;
+        return true;
     }
 };
 
