@@ -31,19 +31,22 @@ private:
     ReticulumBridge::BaseConsole *console = nullptr;
 
 #pragma region Interrput handler
-    volatile bool _handler_enabled = true;
-    volatile bool _data_ready      = false;
+    //volatile bool _input_handler_enabled = true;
+    //volatile bool _input_data_ready      = false;
+
+    //volatile bool _output_handler_enabled = false;
+    //volatile bool _output_data_sent       = false;
+    volatile bool _handler_flag = false;
 
     // Instance elevator
     static LoRaInterface*& instance() { static LoRaInterface* p = nullptr; return p; }
 
-    // Handler
+    // Input & Output handler
     static void IRAM_ATTR _handler() {
         LoRaInterface* e = instance();
         if (!e) return;
 
-        if (!e->_handler_enabled) return;
-        e->_data_ready = true;
+        e->_handler_flag = true;
     }
 
 #pragma endregion
@@ -52,6 +55,13 @@ private:
     uint8_t _frame_rx_seq = RETICULUM_SEQ_UNSET;
     uint8_t _frame_buffer[508]; // Assemble buffer. 254 * 2 for split frames (see processIncomingFrame())
     size_t  _frame_buffer_len = 0;
+
+    // Split frames sender second frame buffer
+    uint8_t _txsplit_buffer[255];
+    size_t _txsplit_buffer_len = 0;
+
+    // Split frames flag
+    bool _split = false;
 
 public:
     // Interface bitrate
@@ -90,9 +100,9 @@ public:
 
         if (status != RDesk_Radio::success) return false;
 
-        // Set interrput
+        // Set interrputs
         instance() = this;
-        RDesk_Radio::radio.setPacketReceivedAction(this->_handler);
+        RDesk_Radio::radio.setDio1Action(this->_handler);
 
         // Start receiving
         status = RDesk_Radio::radio.startReceive();
@@ -102,15 +112,15 @@ public:
 
     // Deinit interface
     void stop() override {
-        // Remove interrput
+        // Remove interrputs
         RDesk_Radio::radio.clearPacketReceivedAction();
+        RDesk_Radio::radio.clearPacketSentAction();
 
         // Shutdown, BUT NOT DEINIT
         RDesk_Radio::sleep();
 
         // Reset variables
-        _handler_enabled = true;
-        _data_ready = false;
+        _handler_flag = false;
 
         // Reset packet assembler variables
         _frame_rx_seq = RETICULUM_SEQ_UNSET;
@@ -126,17 +136,44 @@ public:
 
     // Update interface
     void loop() override {
-        if (_data_ready) {
-            _data_ready = false;
+        if (_handler_flag) {
+            _handler_flag = false;
 
-            size_t len = RDesk_Radio::radio.getPacketLength();
-            if (len == 0 || len > CONFIG_LORA_DATA_MAX_LEN) return;
+            uint32_t irq = RDesk_Radio::radio.getIrqFlags();
 
-            uint8_t buf[CONFIG_LORA_DATA_MAX_LEN];
 
-            if (RDesk_Radio::radio.readData(buf, len) == RDesk_Radio::success) {
+            // Incoming
+            if (irq & RADIOLIB_SX126X_IRQ_RX_DONE) {
+                size_t len = RDesk_Radio::radio.getPacketLength();
+                if (len == 0 || len > RADIOLIB_SX126X_MAX_PACKET_LENGTH) return;
+
+                #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+                console->printf("LoRa: DEBUG: RX: len=%d\n", len);
+                #endif
+
+                uint8_t buf[RADIOLIB_SX126X_MAX_PACKET_LENGTH];
+
+                if (RDesk_Radio::radio.readData(buf, len) == RDesk_Radio::success) {
+                    processIncomingFrame(buf, len);
+                }
+            }
+
+            // Outcoming            
+            if ((irq & RADIOLIB_SX126X_IRQ_TX_DONE) && _split) { // If first frame sent...
+                // ...Send second frame
+                #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+                console->printf("LoRa: DEBUG: TX SECOND: len=%d\n", _txsplit_buffer_len);
+                #endif
+
+                _split = false;
+                short status = RDesk_Radio::radio.startTransmit(_txsplit_buffer, _txsplit_buffer_len);
+                if (status != RDesk_Radio::success) {
+                    console->printf("LoRa: ERROR: Cannot TX second for split. Error: %i\n", status);
+                }
 
             }
+
+            RDesk_Radio::radio.clearIrqFlags(irq);
         }
     }
 
@@ -199,14 +236,55 @@ public:
     }
 protected:
     bool send_outgoing(const RNS::Bytes& data) override {
-        this->_handler_enabled = false;
+        if (data.size() > 508) return false;
 
-        if (RDesk_Radio::radio.startTransmit(data.data(), data.size()) == RDesk_Radio::success) {
-            handle_outgoing(data);
-            this->_handler_enabled = true;
+        const uint8_t seqNibble = static_cast<uint8_t>(RNS::Cryptography::randomnum(256)) & 0xF0;
+
+        /*
+        #if defined(CONFIG_VERBOSE) && CONFIG_VERBOSE == 1 // See Kconfig
+        console->printf("LoRa: DEBUG: TX: size=%d, mode=%s\n", data.size(),
+                        (data.size() <= 254) ? "single" : "split");
+        #endif
+        */
+
+        if (data.size() <= 254) {
+            // Single frame
+            uint8_t buffer[255];
+            buffer[0] = seqNibble;
+            memcpy(buffer + 1, data.data(), data.size());
+
+            short status = RDesk_Radio::radio.startTransmit(buffer, data.size() + 1);
+            if (status == RDesk_Radio::success) {
+                handle_outgoing(data);
+                return true;
+            } else {
+                console->printf("LoRa: ERROR: Cannot TX single. Error: %i\n", status);
+                return false;
+            }
+        }
+
+        // Split frames
+        /// First
+        const uint8_t header = seqNibble | RETICULUM_FLAG_SPLIT;
+        uint8_t buffer[255];
+        buffer[0] = header;
+        memcpy(buffer + 1, data.data(), 254);
+
+        /// Second
+        _txsplit_buffer[0] = header;
+        const size_t second_size = data.size() - 254;
+        memcpy(_txsplit_buffer + 1, data.data() + 254, second_size);
+        _txsplit_buffer_len = second_size + 1;
+        _split = true;
+
+        /// Send first frame
+        short status = RDesk_Radio::radio.startTransmit(buffer, 255);
+        if (status == RDesk_Radio::success) {
+            //this->_input_handler_enabled = true;
             return true;
         } else {
-            this->_handler_enabled = true;
+            console->printf("LoRa: ERROR: Cannot TX first for split. Error: %i\n", status);
+            _split = false;
             return false;
         }
     }
