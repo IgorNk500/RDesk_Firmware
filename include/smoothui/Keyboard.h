@@ -6,3 +6,8 @@
 #pragma once
 #include <SmoothUI.h>
 
+class SmoothKeyboardPage : public SmoothPage {
+public:
+
+    
+};
