@@ -159,9 +159,8 @@ namespace ReticulumBridge {
     // Screen renderer
     // On screen update
     void BaseConsole::draw(SmoothUI& ui, int16_t ox) {
-        ui.titleBar(ox, _title);
-        
         auto& gfx = ui.gfx(); // Get Adafruit_GFX (SmoothCanvas) object
+        ui.titleBar(ox, _title);
 
         gfx.setTextSize(1);
         gfx.setTextColor(1);
