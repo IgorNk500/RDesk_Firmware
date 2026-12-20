@@ -209,40 +209,43 @@ namespace ReticulumBridge {
 
         uint8_t maxScroll = (_count > VISIBLE_LINES) ? (_count - VISIBLE_LINES) : 0;
 
-        if (e == SmoothEvent::Prev && _scrollOffset < maxScroll) {
-            _scrollOffset++;
-            _update_required = true;
+        switch (e) {
+            case SmoothEvent::Prev: {
+                if (_scrollOffset < maxScroll) {
+                    _scrollOffset++;
+                    _update_required = true;
+                }
+                break;
+            }
 
-            return;
-            //return true;
+            case SmoothEvent::Next: {
+                if (_scrollOffset > 0) {
+                    _scrollOffset--;
+                    _update_required = true;
+                    ui.redraw();
+                }
+                break;
+            }
+
+            case SmoothEvent::Select: {
+                _scrollOffset = 0;
+                _update_required = true;
+                ui.redraw();
+
+                break;
+            }
+
+            case SmoothEvent::Back: {
+                // Reset variables and buffer
+                this->clear();
+
+                // Close the page
+                this->onClose();
+                ui.back();
+
+                break;
+            }
         }
-        if (e == SmoothEvent::Next && _scrollOffset > 0) {
-            _scrollOffset--;
-            _update_required = true;
-
-            return;
-            //return true;
-        }
-        if (e == SmoothEvent::Select) {
-            _scrollOffset = 0;
-            _update_required = true;
-
-            return;
-            //return true;
-        }
-        if (e == SmoothEvent::Back) {
-            // Reset variables and buffer
-            this->clear();
-
-            // Close the page
-            this->onClose();
-            ui.back();
-
-            return;
-            //return false;
-        }
-
-        //return false;
 
         xSemaphoreGive(_mux);
     }
