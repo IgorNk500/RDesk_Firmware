@@ -1,4 +1,6 @@
+# srcipts/platformio/copy_binaries.py
 # PlatformIO external script
+
 import os
 from shutil import copy
 
@@ -12,7 +14,7 @@ config = env.GetProjectConfig() # type: ignore
 FILENAME = config.get("common", "output_format")
 
 def copy_binary(source, target, env):
-    """Copy one binary for one target"""
+    # Copy one binary for one target
     print("copy_binaries.py: copying binary for {}".format(env.subst("$PIOENV")))
 
     original = str(target[0])
