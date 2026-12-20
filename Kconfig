@@ -162,24 +162,35 @@ endmenu # Controls
 
 menu "Display"
 
+comment "----- PINS -----"
+
 config PIN_DISPLAY_SDA
     int "Display SDA pin"
     range 2 $(MAX_GPIO_NUMBER)
-    default 21
+    default $(PIN_DISPLAY_SDA_DEFAULT)
 
 config PIN_DISPLAY_SCL
     int "Display SCL pin"
     range 2 $(MAX_GPIO_NUMBER)
-    default 22
+    default $(PIN_DISPLAY_SCL_DEFAULT)
 
 config PIN_DISPLAY_RESET
     int "Display reset pin"
     range -1 $(MAX_GPIO_NUMBER)
-    default -1
+    default $(PIN_DISPLAY_RESET_DEFAULT)
     help
       Reset pin
       or -1 if sharing Arduino reset pin.
       Default: -1
+
+config DISPLAY_03C
+    bool "Use 03C I2C address"
+    default n
+    help
+      Use 03C I2C address for display instead of 03D.
+      Select, if you use not original display
+
+comment "----- SIZES -----"
 
 config DISPLAY_WIDTH
     int "OLED display width"
@@ -195,12 +206,7 @@ config DISPLAY_HEIGHT
     help
       OLED display height, in pixels
 
-config DISPLAY_03C
-    bool "Use 03C I2C address"
-    default n
-    help
-      Use 03C I2C address for display instead of 03D.
-      Select, if you use not original display
+comment "----- SPEED -----"
 
 config DISPLAY_UHIGH_SPEED
     bool "Ultra-High speed (800MHz) supported"

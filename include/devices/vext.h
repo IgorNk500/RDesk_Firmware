@@ -3,10 +3,16 @@
 #pragma once
 
 
-#if defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
+#if defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V4_R8) || defined(HELTEC_WIFI_LORA_32_V3)
 
 #include <Arduino.h>
+
+#ifdef HELTEC_WIFI_LORA_32_V4_R8
+// R8 revision
+#define VEXT_PIN 40
+#else
 #define VEXT_PIN 36
+#endif
 
 // Prepare VEXT pin
 inline void vext_begin() {
@@ -25,7 +31,7 @@ inline void vext_disable() {
     delay(50); // Stab
 }
 
-#else // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
+#else // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V4_R8) || defined(HELTEC_WIFI_LORA_32_V3)
 // Props
 
 // Prepare VEXT pin
@@ -37,4 +43,4 @@ inline void vext_enable() {}
 // Disable VEXT line
 inline void vext_disable() {}
 
-#endif // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V3)
+#endif // defined(HELTEC_WIFI_LORA_32_V4) || defined(HELTEC_WIFI_LORA_32_V4_R8) || defined(HELTEC_WIFI_LORA_32_V3)
