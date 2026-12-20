@@ -10,6 +10,13 @@
 
 #pragma region Keyboard
 
+// Invert zone
+static void invertRect(SmoothCanvas& gfx, int16_t x, int16_t y, int16_t w, int16_t h) {
+    for (int16_t yy = y; yy < y + h; ++yy)
+        for (int16_t xx = x; xx < x + w; ++xx)
+            gfx.invertPixel(xx, yy);
+}
+
 class SmoothKeyboardPage : public SmoothPage {
 private:
     char* _buffer;
@@ -69,7 +76,11 @@ public:
 
         // Text box
         int16_t fieldH = lh + 4;
+        #ifdef SMOOTHUI_MONO
+        gfx.drawRect(ox + 2, top, w - 4, fieldH, WHITE);
+        #else
         ui.box(ox + 2, top, w - 4, fieldH, ui.theme.track);
+        #endif
         char shown[64];
         size_t len = strlen(_buffer);
         size_t max_chars = (w - 8) / ui.textWidth("A");
@@ -82,11 +93,12 @@ public:
         ui.textCentered(ox + w / 2, top + 2, shown, ui.theme.text);
 
         // Keyboard
-        int16_t gridTop = top + fieldH + 4;
-        int16_t gridH   = h - gridTop - 2;
-        int16_t cols    = 6;
+        int16_t gridTop = top + fieldH + 2;
+        int16_t gridH   = h - gridTop;
+        int16_t cols    = 7;
         int16_t rows    = gridH / lh;
         if (rows < 2) rows = 2;
+        if (rows > 4) rows = 4;
 
         const char* set = _mode == 0
             ? (_shift ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz")
@@ -111,15 +123,31 @@ public:
 
         // Shift/Mode help buttons
         int16_t ctrlY = gridTop + (rows - 1) * lh;
+        int16_t shiftW = 22;
+        int16_t modeW  = 22;
+
         // Shift
         bool shiftSel = (_cursor == setLen);
-        if (shiftSel) ui.box(ox + 2, ctrlY, 20, lh, ui.theme.accent);
-        ui.textCentered(ox + 2 + 10, ctrlY, "Shift",
+        if (shiftSel) {
+            #ifdef SMOOTHUI_MONO
+            invertRect(gfx, ox + 2, ctrlY, shiftW, lh);
+            #else
+            ui.box(ox + 2, ctrlY, shiftW, lh, ui.theme.accent);
+            #endif
+        }
+        ui.textCentered(ox + 2 + shiftW / 2, ctrlY, "Shift",
                         shiftSel ? ui.theme.accentText : ui.theme.textDim);
         // Mode
         bool modeSel = (_cursor == setLen + 1);
-        if (modeSel) ui.box(ox + w - 22, ctrlY, 20, lh, ui.theme.accent);
-        ui.textCentered(ox + w - 22 + 10, ctrlY, _mode == 0 ? "123" : "ABC",
+        if (modeSel) {
+            #ifdef SMOOTHUI_MONO
+            invertRect(gfx, ox + w - 2 - modeW, ctrlY, modeW, lh);
+            #else
+            ui.box(ox + w - 2 - modeW, ctrlY, modeW, lh, ui.theme.accent);
+            #endif
+        }
+        ui.textCentered(ox + w - 2 - modeW / 2, ctrlY,
+                        _mode == 0 ? "123" : "ABC",
                         modeSel ? ui.theme.accentText : ui.theme.textDim);
     }
 
