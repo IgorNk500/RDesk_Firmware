@@ -60,7 +60,10 @@
 
 #pragma region VIRTUAL KEYBOARD
 
-#define KEYBOARD_TITLE "Keyboard"
+#define KEYBOARD_TITLE        ""
+#define KEYBOARD_SHIFT        ""
+#define KEYBOARD_MODE_SPECIAL ""
+#define KEYBOARD_MODE_SYMBOLS ""
 
 #pragma endregion
 
