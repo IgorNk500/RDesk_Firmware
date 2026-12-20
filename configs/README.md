@@ -10,21 +10,21 @@ make defconfig_debug_03C
 
 **There are all configs:**
 
-| **Name**                         | Target device            | Verbose | microReticulum debug | Display I2C address |
-| -------------------------------- | ------------------------ | ------- | -------------------- | ------------------- |
-| defconfig                        | Generic ESP32            | ❌      | ❌                   |  03D                |
-| defconfig_03C                    | Generic ESP32            | ❌      | ❌                   |  03C                |
-| verbose                          | Generic ESP32            | ✅      | ❌                   |  03D                |
-| verbose_03C                      | Generic ESP32            | ✅      | ❌                   |  03C                |
-| debug                            | Generic ESP32            | ✅      | ✅                   |  03D                |
-| debug_03C                        | Generic ESP32            | ✅      | ✅                   |  03C                |
-| heltec_wifi_lora_32_V4_2         | Heltec WiFi LoRa 32 V4.2 | ❌      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4_2_verbose | Heltec WiFi LoRa 32 V4.2 | ✅      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4_2_debug   | Heltec WiFi LoRa 32 V4.2 | ✅      | ✅                   |  03C                |
-| heltec_wifi_lora_32_V4_3         | Heltec WiFi LoRa 32 V4.3 | ❌      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4_3_verbose | Heltec WiFi LoRa 32 V4.3 | ✅      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4_3_debug   | Heltec WiFi LoRa 32 V4.3 | ✅      | ✅                   |  03C                |
+| **Name**                         | Target device            | Verbose | microReticulum debug | Display I2C address     |
+| -------------------------------- | ------------------------ | ------- | -------------------- | ----------------------- |
+| defconfig                        | Generic ESP32            | ❌      | ❌                   |  `0x3D`                 |
+| defconfig_03C                    | Generic ESP32            | ❌      | ❌                   |  `0x3C`                 |
+| verbose                          | Generic ESP32            | ✅      | ❌                   |  `0x3D`                 |
+| verbose_03C                      | Generic ESP32            | ✅      | ❌                   |  `0x3C`                 |
+| debug                            | Generic ESP32            | ✅      | ✅                   |  `0x3D`                 |
+| debug_03C                        | Generic ESP32            | ✅      | ✅                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_2         | Heltec WiFi LoRa 32 V4.2 | ❌      | ❌                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_2_verbose | Heltec WiFi LoRa 32 V4.2 | ✅      | ❌                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_2_debug   | Heltec WiFi LoRa 32 V4.2 | ✅      | ✅                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_3         | Heltec WiFi LoRa 32 V4.3 | ❌      | ❌                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_3_verbose | Heltec WiFi LoRa 32 V4.3 | ✅      | ❌                   |  `0x3C`                 |
+| heltec_wifi_lora_32_V4_3_debug   | Heltec WiFi LoRa 32 V4.3 | ✅      | ✅                   |  `0x3C`                 |
 
 ### About display I2C address
 
-Original displays use the address 03D. If you have a non-original display (with the address 03C), select the configuration ending in "_03C".
+Original displays use the address `0x3D`. If you have a non-original display *(with the address `0x3C`)*, select the configuration ending in `_03C`.
