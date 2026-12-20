@@ -27,12 +27,28 @@ private:
     bool _update_required = false;
 
 public:
+    /*!
+     *  @brief Full constructor. Use for one field
+     *   @param    buffer     Input text buffer
+     *   @param    max_len    Size of input text buffer (`sizeof(buffer)`)
+     *   @param    title      Page title
+     */
     SmoothKeyboardPage(char* buffer, size_t max_len, const char* title = KEYBOARD_TITLE) : 
     SmoothPage(title), _buffer(buffer), _max_len(max_len) {}
 
-    /// @brief Set buffer and size
-    /// @param buffer Pointer to buffer
-    /// @param max_len Buffer size. Use `sizeof(buffer)`
+    /*!
+     *  @brief Empty default constructor with title. Use for multiple fields with configuration via `set()`
+     *   @param    title      Page title
+     *   @warning  Do not use after construction! Use `set()` after this
+     */
+    SmoothKeyboardPage(const char* title = KEYBOARD_TITLE) : SmoothPage(title), _buffer(nullptr), _max_len(0) {}
+
+    /*!
+     *  @brief Set buffer and size
+     *   @param buffer  Input text buffer
+     *   @param max_len Size of input text buffer (`sizeof(buffer)`)
+     *   @note Use with empty constructor for multiple fields
+     */
     void set(char* buffer, size_t max_len) {
         _buffer = buffer;
         _max_len = max_len;
@@ -213,6 +229,76 @@ public:
 
 #pragma region Menu with keyboard
 
+/*!
+ *  @brief `SmoothMenu` modification with text field elements
+ *   @details Call `addTextField()` for adding text field with keyboard
+ */
+class SmoothMenuWithFields : public SmoothMenu {
+private:
+    SmoothKeyboardPage _textField = {};
+    char*  _textField_buffers[SMOOTHUI_MAX_ITEMS];
+    size_t _textField_max_lens[SMOOTHUI_MAX_ITEMS];
 
+public:
+    using SmoothMenu::SmoothMenu;
+
+    /*!
+     *  @brief Adds text field menu item with keyboard
+     *   @param    label    Field name
+     *   @param    buffer   Input text buffer
+     *   @param    max_len  Size of input text buffer (`sizeof(buffer)`)
+     */
+    int addTextField(const char* label, char* buffer, size_t max_len) {
+        int idx = addInfo(label, buffer);
+        if (idx >= 0) {
+            _textField_buffers[idx] = buffer;
+            _textField_max_lens[idx] = max_len;
+        }
+        return idx;
+    }
+
+protected:
+
+    // Element activation
+    void activate(SmoothUI& ui, int i) override {
+        if (_textField_buffers[i]) {
+            _textField.set(
+                _textField_buffers[i],
+                _textField_max_lens[i]
+            );
+            ui.show(&_textField);
+            return;
+        }
+        SmoothMenu::activate(ui, i);
+    }
+
+    // Get widget width
+    int16_t rightWidth(SmoothUI& ui, int i) override {
+        if (_textField_buffers[i]) return ui.textWidth(_textField_buffers[i]) + 8;
+        return SmoothMenu::rightWidth(ui, i);
+    }
+
+    // Draw widget
+    void drawRight(SmoothUI& ui, int i, int16_t right,
+                   int16_t y, int16_t rowH, bool
+                  ) override {
+        if (_textField_buffers[i]) {
+            int16_t lh = ui.lineHeight();
+            int16_t ty = y + (rowH - lh) / 2;
+            int16_t w  = ui.textWidth(_textField_buffers[i]) + 6;
+            int16_t x  = right - w;
+
+            #ifdef SMOOTHUI_MONO
+                ui.gfx().drawRect(x, ty - 1, w, lh + 2, 1);
+            #else
+                ui.box(x, ty - 1, w, lh + 2, ui.theme.track);
+            #endif
+            ui.textRight(right - 3, ty, _textField_buffers[i], ui.theme.text);
+            return;
+        }
+        SmoothMenu::drawRight(ui, i, right, y, rowH, false);
+    }
+
+};
 
 #pragma endregion
