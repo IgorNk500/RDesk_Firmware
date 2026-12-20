@@ -19,7 +19,7 @@
 */
 
 /// @brief RNode commands definition in constexpr enumerated class format
-constexpr enum class RNodeCommand : uint8_t {
+enum class RNodeCommand : uint8_t {
     Data       = 0x00,
     Frequency  = 0x01,
     BandWidth  = 0x02,
