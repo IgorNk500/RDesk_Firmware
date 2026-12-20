@@ -29,5 +29,3 @@ namespace ReticulumBridge {
 
     EXTERN BridgeMenu bridgeMenu;
 }
-
-#endif // _BRIDGE_MENU_HPP
