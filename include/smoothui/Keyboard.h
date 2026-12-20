@@ -23,13 +23,15 @@ public:
     SmoothKeyboardPage(char* buffer, size_t max_len, const char* title = KEYBOARD_TITLE) : 
     SmoothPage(title), _buffer(buffer), _max_len(max_len) {}
 
-    // Set buffer and size
+    /// @brief Set buffer and size
+    /// @param buffer Pointer to buffer
+    /// @param max_len Buffer size. Use `sizeof(buffer)`
     void set(char* buffer, size_t max_len) {
         _buffer = buffer;
         _max_len = max_len;
     }
     
-    // Clear buffer
+    // Clear the buffer
     void clear() {
         _buffer[0] = '\0';
         _max_len = 1;
