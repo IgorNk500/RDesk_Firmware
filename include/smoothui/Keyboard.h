@@ -135,7 +135,7 @@ public:
             ui.box(ox + 2, ctrlY, shiftW, lh, ui.theme.accent);
             #endif
         }
-        ui.textCentered(ox + 2 + shiftW / 2, ctrlY, "Shift",
+        ui.textCentered(ox + 2 + shiftW / 2, ctrlY, KEYBOARD_SHIFT,
                         shiftSel ? ui.theme.accentText : ui.theme.textDim);
         // Mode
         bool modeSel = (_cursor == setLen + 1);
@@ -147,7 +147,7 @@ public:
             #endif
         }
         ui.textCentered(ox + w - 2 - modeW / 2, ctrlY,
-                        _mode == 0 ? "123" : "ABC",
+                        _mode == 0 ? KEYBOARD_MODE_SPECIAL: KEYBOARD_MODE_SYMBOLS,
                         modeSel ? ui.theme.accentText : ui.theme.textDim);
     }
 
