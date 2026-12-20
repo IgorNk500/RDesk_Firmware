@@ -83,5 +83,8 @@ namespace ReticulumBridge {
 
         // On Page open, but sync
         void enter(SmoothUI&) override;
+
+        // On Page close, but sync
+        void exit();
     };
 }

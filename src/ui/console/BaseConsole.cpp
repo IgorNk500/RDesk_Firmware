@@ -14,6 +14,12 @@ static void onOpenTask(void *pvParameters) {
     pThis->onOpen();
 }
 
+// Async task for page close (SmoothEvent::Back) in event()
+static void onCloseTask(void *pvParameters) {
+    ReticulumBridge::BaseConsole *pThis = (ReticulumBridge::BaseConsole *)pvParameters;
+    pThis->onClose();
+}
+
 // Reticulum Bridge namespace
 namespace ReticulumBridge {
 
@@ -238,7 +244,7 @@ namespace ReticulumBridge {
 
             case SmoothEvent::Back: {
                 // Close the page
-                this->onClose();
+                this->exit();
 
                 // Reset variables and buffer
                 this->clear();
@@ -259,6 +265,19 @@ namespace ReticulumBridge {
     void BaseConsole::enter(SmoothUI&) {
         xTaskCreatePinnedToCore(
             onOpenTask, // Task function
+            "",         // Debug name. For what now?
+            4096,       // Stack size in BYTES
+            this,       // Parameters
+            1,          // Priority
+            NULL,       // Handle
+            1           // Run on second core
+        );
+    }
+
+    // Run onClose() in thread
+    void BaseConsole::exit() {
+        xTaskCreatePinnedToCore(
+            onCloseTask, // Task function
             "",         // Debug name. For what now?
             4096,       // Stack size in BYTES
             this,       // Parameters
