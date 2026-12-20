@@ -8,6 +8,8 @@
 
 #include <locale.h>
 
+#pragma region Keyboard
+
 class SmoothKeyboardPage : public SmoothPage {
 private:
     char* _buffer;
@@ -175,3 +177,12 @@ public:
         }
     }
 };
+
+#pragma endregion
+
+
+#pragma region Menu with keyboard
+
+
+
+#pragma endregion
