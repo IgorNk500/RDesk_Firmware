@@ -23,7 +23,7 @@ private:
     size_t _max_len;
     int16_t _cursor = 0;
     bool _shift = false;
-    uint8_t _mode = 0;
+    bool _mode = 0;
     bool _update_required = false;
 
 public:
@@ -48,7 +48,7 @@ public:
     void enter(SmoothUI&) override {
         _cursor = 0;
         _shift = false;
-        _mode = 0;
+        _mode = false;
         _update_required = true;
     }
 
@@ -100,7 +100,7 @@ public:
         if (rows < 2) rows = 2;
         if (rows > 4) rows = 4;
 
-        const char* set = _mode == 0
+        const char* set = !_mode
             ? (_shift ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz")
             : "0123456789 .,!?@#";
         size_t setLen = strlen(set);
@@ -147,13 +147,13 @@ public:
             #endif
         }
         ui.textCentered(ox + w - 2 - modeW / 2, ctrlY,
-                        _mode == 0 ? KEYBOARD_MODE_SPECIAL: KEYBOARD_MODE_SYMBOLS,
+                        !_mode ? KEYBOARD_MODE_SPECIAL: KEYBOARD_MODE_SYMBOLS,
                         modeSel ? ui.theme.accentText : ui.theme.textDim);
     }
 
     // On controls event
     void event(SmoothUI& ui, SmoothEvent e) override {
-        const char* set = _mode == 0
+        const char* set = !_mode
             ? (_shift ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz")
             : "0123456789 .,!?@#";
 
@@ -182,7 +182,7 @@ public:
                 if (_cursor == ctrlShift) {
                     _shift = !_shift;
                 } else if (_cursor == ctrlMode) {
-                    _mode = 1 - _mode;
+                    _mode = !_mode;
                 } else if (_cursor < total) {
                     size_t len = strlen(_buffer);
                     if (len + 1 < _max_len) {
