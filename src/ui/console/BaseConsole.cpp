@@ -214,6 +214,7 @@ namespace ReticulumBridge {
                 if (_scrollOffset < maxScroll) {
                     _scrollOffset++;
                     _update_required = true;
+                    ui.redraw();
                 }
                 break;
             }
