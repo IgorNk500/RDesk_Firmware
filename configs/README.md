@@ -18,12 +18,12 @@ make defconfig_debug_03C
 | verbose_03C                      | Generic ESP32            | ✅      | ❌                   |  03C                |
 | debug                            | Generic ESP32            | ✅      | ✅                   |  03D                |
 | debug_03C                        | Generic ESP32            | ✅      | ✅                   |  03C                |
-| heltec_wifi_lora_32_V4.2         | Heltec WiFi LoRa 32 V4.2 | ❌      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4.2_verbose | Heltec WiFi LoRa 32 V4.2 | ✅      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4.2_debug   | Heltec WiFi LoRa 32 V4.2 | ✅      | ✅                   |  03C                |
-| heltec_wifi_lora_32_V4.3         | Heltec WiFi LoRa 32 V4.3 | ❌      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4.3_verbose | Heltec WiFi LoRa 32 V4.3 | ✅      | ❌                   |  03C                |
-| heltec_wifi_lora_32_V4.3_debug   | Heltec WiFi LoRa 32 V4.3 | ✅      | ✅                   |  03C                |
+| heltec_wifi_lora_32_V4_2         | Heltec WiFi LoRa 32 V4.2 | ❌      | ❌                   |  03C                |
+| heltec_wifi_lora_32_V4_2_verbose | Heltec WiFi LoRa 32 V4.2 | ✅      | ❌                   |  03C                |
+| heltec_wifi_lora_32_V4_2_debug   | Heltec WiFi LoRa 32 V4.2 | ✅      | ✅                   |  03C                |
+| heltec_wifi_lora_32_V4_3         | Heltec WiFi LoRa 32 V4.3 | ❌      | ❌                   |  03C                |
+| heltec_wifi_lora_32_V4_3_verbose | Heltec WiFi LoRa 32 V4.3 | ✅      | ❌                   |  03C                |
+| heltec_wifi_lora_32_V4_3_debug   | Heltec WiFi LoRa 32 V4.3 | ✅      | ✅                   |  03C                |
 
 ### About display I2C address
 
