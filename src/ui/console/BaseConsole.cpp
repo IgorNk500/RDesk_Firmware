@@ -236,11 +236,12 @@ namespace ReticulumBridge {
             }
 
             case SmoothEvent::Back: {
+                // Close the page
+                this->onClose();
+
                 // Reset variables and buffer
                 this->clear();
 
-                // Close the page
-                this->onClose();
                 ui.back();
 
                 break;
