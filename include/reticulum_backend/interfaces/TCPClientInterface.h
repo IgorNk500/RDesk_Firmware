@@ -1,5 +1,5 @@
-// reticulum_backend/interfaces/TCPInterface.h
-// Reticulum Bridge mode backend interface (TCP via WiFi)
+// reticulum_backend/interfaces/TCPClientInterface.h
+// Reticulum Bridge mode backend interface (TCP client via WiFi)
 // Made for C++
 // Copyright 2026 IgorNk500
 #pragma once
